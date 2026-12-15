@@ -271,13 +271,22 @@ img{display:block;max-width:100%}
   .pipeline-wrap{display:grid;grid-template-columns:minmax(0,1fr);overflow:visible}.pipeline-col{min-width:0;max-width:none}
   .login-wrap{padding:12px;min-height:100dvh}.login-card{padding:16px}
 }
-#cmsInstallDialog{width:min(420px,calc(100% - 20px));border:1px solid var(--line);border-radius:13px;padding:16px;color:var(--text)}
-#cmsInstallDialog::backdrop{background:#23304655}#cmsInstallDialog h2{margin:0 0 8px;font-size:18px}#cmsInstallDialog p{margin:0 0 12px}
+#cmsInstallDialog,#cmsPushPrompt{width:min(420px,calc(100% - 20px));border:1px solid var(--line);border-radius:13px;padding:16px;color:var(--text)}
+#cmsInstallDialog::backdrop,#cmsPushPrompt::backdrop{background:#23304655}#cmsInstallDialog h2,#cmsPushPrompt h2{margin:0 0 8px;font-size:18px}#cmsInstallDialog p,#cmsPushPrompt p{margin:0 0 12px}
+.cms-push-choice{display:flex;gap:8px;flex-wrap:wrap}.cms-push-choice .btn{min-height:44px}
 </style>
 </head>
 <body>
 
 <p id="cmsPushStatus" class="small hidden" role="status" aria-live="polite"></p>
+<dialog id="cmsPushPrompt" aria-labelledby="cmsPushHeading" aria-describedby="cmsPushDescription">
+  <h2 id="cmsPushHeading">Do kujtesa në telefon?</h2>
+  <p id="cmsPushDescription">Merr njoftime për detyrat e reja dhe ndjekjet me orar, edhe kur aplikacioni është i mbyllur. Në ekranin e kyçur nuk shfaqen të dhënat e klientëve.</p>
+  <form method="dialog" class="cms-push-choice">
+    <button type="button" id="cmsPushAccept" class="btn primary">Aktivizo njoftimet</button>
+    <button type="submit" class="btn" autofocus>Jo tani</button>
+  </form>
+</dialog>
 <dialog id="cmsInstallDialog" aria-labelledby="cmsInstallHeading"><h2 id="cmsInstallHeading">Instalo EXTRA CMS</h2><p id="cmsInstallInstructions"></p><form method="dialog"><button class="btn primary">Mbyll</button></form></dialog>
 <div id="loginScreen" class="login-wrap">
   <div class="login-card">
