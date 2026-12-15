@@ -1,0 +1,65 @@
+import webpush from "npm:web-push@3.6.7";
+import { createClient } from "npm:@supabase/supabase-js@2";
+const get=(k:string)=>Deno.env.get(k)||"";
+const safeOrigins=new Set(["https://extra-cms.vercel.app"]);
+const knownHosts=new Set(["fcm.googleapis.com","updates.push.services.mozilla.com","web.push.apple.com","notify.windows.com"]);
+const MAX_TTL=120;
+function validEndpoint(raw:string){
+  try{const u=new URL(raw);return u.protocol==="https:"&&!u.username&&!u.password&&!u.port&&!u.hash&&
+    (knownHosts.has(u.hostname)||u.hostname.endsWith(".push.apple.com")||u.hostname.endsWith(".notify.windows.com"));}
+  catch{return false;}
+}
+function stableEqual(a:string,b:string){
+  const x=new TextEncoder().encode(a),y=new TextEncoder().encode(b);
+  if(x.length!==y.length||y.length<32)return false;
+  let diff=0;for(let i=0;i<x.length;i++)diff|=x[i]^y[i];return diff===0;
+}
+function json(body:unknown,status=200,cors:HeadersInit={}){
+  return new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store",...cors}});
+}
+Deno.serve(async req=>{
+  const origin=req.headers.get("origin")||"";
+  const cors=safeOrigins.has(origin)?{"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Methods":"GET,OPTIONS","Vary":"Origin"}:{};
+  const publicKey=get("CMS_VAPID_PUBLIC");
+  const privateKey=get("CMS_VAPID_PRIVATE");
+  const runner=get("CMS_PUSH_RUNNER_SECRET");
+  const mailto=get("CMS_VAPID_SUBJECT");
+  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
+  if(req.method==="GET")return safeOrigins.has(origin)&&publicKey&&privateKey&&runner&&mailto?json({publicKey},200,cors):json({enabled:false},503,cors);
+  if(req.method!=="POST"||!stableEqual(req.headers.get("x-cms-runner-secret")||"",runner))return json({error:"Unauthorized"},401);
+  if(!publicKey||!privateKey||!mailto||!get("SUPABASE_SERVICE_ROLE_KEY"))return json({error:"Not configured"},503);
+  const sb=createClient(get("SUPABASE_URL"),get("SUPABASE_SERVICE_ROLE_KEY"),{auth:{persistSession:false,autoRefreshToken:false}});
+  webpush.setVapidDetails(mailto,publicKey,privateKey);
+  const {data:jobs,error}=await sb.rpc("cms_claim_push_jobs");
+  if(error)return json({error:"Queue unavailable"},503);
+  for(const job of jobs||[]){
+    const {data:owner}=await sb.from("profiles").select("is_active").eq("id",job.owner_id).maybeSingle();
+    const {data:current}=await sb.from("cms_push_queue").select("state,expires_at").eq("id",job.job_id).eq("picked_at",job.picked_at).maybeSingle();
+    if(!current||current.state!=="working")continue;
+    let state="sent";
+    if(!owner?.is_active||new Date(current.expires_at).getTime()<=Date.now())state="discarded";
+    else {
+      const {data:devices,error:listError}=await sb.from("cms_push_devices").select("id,endpoint,p256dh,auth_key").eq("owner_id",job.owner_id);
+      if(listError)state="queued";
+      else if(!devices?.length)state="discarded";
+      else {
+        let successes=0,failed=0;
+        for(const device of devices){
+          if(!validEndpoint(device.endpoint)){await sb.from("cms_push_devices").delete().eq("id",device.id);continue;}
+          try{
+            await webpush.sendNotification({endpoint:device.endpoint,keys:{p256dh:device.p256dh,auth:device.auth_key}},
+              JSON.stringify({kind:job.kind,id:String(job.job_id)}),{TTL:MAX_TTL,timeout:3500,urgency:"normal",topic:"extra-"+String(job.job_id)});
+            successes++;
+          }catch(err){
+            const status=(err as {statusCode?:number}).statusCode;
+            if(status===404||status===410)await sb.from("cms_push_devices").delete().eq("id",device.id);
+            else failed++;
+          }
+        }
+        state=successes?"sent":failed?"queued":"discarded";
+      }
+    }
+    await sb.from("cms_push_queue").update({state}).eq("id",job.job_id).eq("picked_at",job.picked_at).eq("state","working");
+  }
+  return json({ok:true});
+});
