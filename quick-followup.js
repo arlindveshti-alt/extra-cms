@@ -107,4 +107,5 @@
     }
     if(!data.length)box.append(make('p','empty','Nuk u gjet asnjë klient.'));
   };
+  if(currentUser?.id)renderAll();
 })();
