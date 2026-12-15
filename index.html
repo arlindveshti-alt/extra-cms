@@ -2,7 +2,9 @@
 <html lang="sq">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<link rel="stylesheet" href="/mobile-home.css" />
+<script src="/mobile-theme.js"></script>
 <meta name="theme-color" content="#f7f8fb" />
 <link rel="manifest" href="/manifest.webmanifest" />
 <link rel="apple-touch-icon" href="/icons/extra-192.png" />
@@ -279,6 +281,31 @@ img{display:block;max-width:100%}
 #cmsInstallDialog{width:min(420px,calc(100% - 20px));border:1px solid var(--line);border-radius:13px;padding:16px;color:var(--text)}
 #cmsInstallDialog::backdrop{background:#23304655}#cmsInstallDialog h2{margin:0 0 8px;font-size:18px}#cmsInstallDialog p{margin:0 0 12px}
 </style>
+<style>
+.logo{height:52px}.login-logo{width:min(205px,100%)}
+html[data-cms-theme=dark] :is(.logo,.login-logo,#glassBrandLogo){filter:brightness(0) invert(1)}
+#quickFollowAdd{margin-bottom:8px}
+#quickFollowStatus:not(:empty){margin:0 0 10px}
+#quickFollowStatus:empty,.quick-follow-matches:empty{display:none}
+.quick-follow-form{display:grid;gap:8px;max-width:580px;margin-bottom:14px;padding:14px}
+.quick-follow-form label{display:grid;gap:5px;font-size:.84rem;font-weight:600}
+.quick-follow-form .input,.quick-follow-form .textarea{width:100%;min-width:0}
+.quick-follow-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:7px}
+.quick-follow-matches{display:grid;gap:4px}
+.quick-follow-matches button{background:var(--soft);color:var(--text);border:1px solid var(--line);border-radius:10px;min-height:44px;text-align:left;padding:7px 10px;overflow-wrap:anywhere;cursor:pointer;font:inherit}
+#clientCards{display:none}
+@media(max-width:760px){
+ .logo{height:35px}.login-logo{width:min(190px,100%)}
+ .glass-brand #glassBrandLogo{width:min(164px,57vw);height:64px;border-radius:0;box-shadow:none}
+ .cms-glass-mounted #contactsView .table-wrap{display:none}
+ .cms-glass-mounted #clientCards{display:grid;gap:8px}
+ .client-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 9px;align-items:start;padding:12px;min-width:0}
+ .client-card .badge{white-space:normal;max-width:130px;text-align:center}
+ .client-card .glass-item-meta{min-width:0;overflow-wrap:anywhere;margin:0;align-self:center}
+ .client-card .btn{min-height:38px;font-size:.8rem}
+}
+</style>
+<link rel="stylesheet" href="/glass-design.css">
 </head>
 <body>
 
@@ -340,13 +367,74 @@ img{display:block;max-width:100%}
       <div class="menu mobile-scroll">
         <button class="active" onclick="setView('dashboard', this)">Dashboard</button>
         <button onclick="setView('contacts', this)">Kontaktet</button>
-        <button onclick="setView('followups', this)">Ndjekjet</button>
+        <button onclick="setView('followups', this)">Follow up</button>
         <button onclick="setView('agenda', this)">Agjenda</button>
         <button id="adminOnlyTeamBtn" class="hidden" onclick="setView('team', this)">Agjentët</button>
       </div>
     </aside>
 
     <main class="main">
+      <header id="glassHeader" class="glass-header hidden">
+        <button type="button" id="glassBack" class="glass-back" aria-label="Kthehu te fillimi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5.5-6.3 6.5 6.3 6.5"/></svg><span>Fillimi</span></button>
+        <h1 id="glassPageTitle" tabindex="-1"></h1>
+        <button type="button" id="glassPageAction" class="glass-page-action hidden"></button>
+      </header>
+      <section id="homeView" class="glass-home hidden" aria-labelledby="glassHomeTitle">
+        <div class="glass-brand"><img src="/icons/extra-192.png" id="glassBrandLogo" alt="" width="48" height="28"><h1 id="glassHomeTitle" tabindex="-1">EXTRA CMS</h1></div>
+        <nav class="glass-grid" id="glassHomeGrid" aria-label="Menuja kryesore">
+          <button type="button" class="glass-tile glass-tile--agenda" data-glass-route="agenda"><span class="glass-tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.6" y="5" width="16.8" height="15.1" rx="3"/><path d="M3.8 9.2h16.4M8.1 3v4.2M15.9 3v4.2M8 13h2M14 13h2M8 16.5h2"/></svg></span><span class="glass-tile-label">Agjenda</span></button>
+<button type="button" class="glass-tile glass-tile--followups" data-glass-route="followups"><span class="glass-tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.7"/><path d="M12 7.8v4.4l3.3 2M4.7 4.8l-1.4 2.4"/></svg></span><span class="glass-tile-label">Follow up</span></button>
+<button type="button" class="glass-tile glass-tile--contacts" data-glass-route="contacts"><span class="glass-tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.1" cy="8.1" r="3.3"/><path d="M3.8 20v-2a4.8 4.8 0 0 1 4.8-4.7h3a4.8 4.8 0 0 1 4.8 4.7v2M17 5.2a3.2 3.2 0 0 1 0 6.1m1.7 2.8a3.9 3.9 0 0 1 1.8 3.3V20"/></svg></span><span class="glass-tile-label">Klientët</span></button>
+<button type="button" class="glass-tile glass-tile--notes" data-glass-route="notes"><span class="glass-tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.8h9l3.5 3.5v11.5a1.8 1.8 0 0 1-1.8 1.8H7A1.8 1.8 0 0 1 5.2 19V5.6A1.8 1.8 0 0 1 7 3.8m7.6.3v3.8h3.6M8.7 12h6.6m-6.6 4h6.6"/></svg></span><span class="glass-tile-label">Shënime</span></button>
+          <button type="button" class="glass-tile glass-tile--currency" data-glass-route="currency"><span class="glass-tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15m-4-4 4 4-4 4m5 4H5m4-4-4 4 4 4"/></svg></span><span class="glass-tile-label">Këmbim</span></button>
+          <button type="button" class="glass-tile glass-tile--settings" data-glass-route="settings"><span class="glass-tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 6.4h15.6M4.2 12h15.6M4.2 17.6h15.6"/><circle cx="9" cy="6.4" r="2" fill="var(--glass-icon-bg)"/><circle cx="15.3" cy="12" r="2" fill="var(--glass-icon-bg)"/><circle cx="9.8" cy="17.6" r="2" fill="var(--glass-icon-bg)"/></svg></span><span class="glass-tile-label">Cilësime</span></button>
+        </nav>
+      </section>
+      <section id="settingsView" class="glass-settings hidden">
+        <div class="glass-account"><div class="glass-account-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.1" cy="8.1" r="3.3"/><path d="M3.8 20v-2a4.8 4.8 0 0 1 4.8-4.7h3a4.8 4.8 0 0 1 4.8 4.7v2M17 5.2a3.2 3.2 0 0 1 0 6.1m1.7 2.8a3.9 3.9 0 0 1 1.8 3.3V20"/></svg></div><div><strong id="glassAccountName"></strong><p id="glassAccountRole"></p></div></div>
+        <div class="glass-settings-block glass-theme-section">
+          <span class="glass-theme-label" id="glassThemeLabel">Pamja</span>
+          <div class="glass-theme-picker" aria-labelledby="glassThemeLabel" role="group">
+            <button type="button" data-cms-theme-choice="light" aria-pressed="false">Light</button>
+            <button type="button" data-cms-theme-choice="dark" aria-pressed="false">Dark</button>
+            <button type="button" data-cms-theme-choice="system" aria-pressed="false">Automatike</button>
+          </div>
+        </div>
+        <div class="glass-settings-block">
+          <button type="button" data-glass-route="dashboard"><span>Përmbledhje</span><span aria-hidden="true">›</span></button>
+          <button type="button" data-glass-route="team" id="glassTeam"><span>Agjentët</span><span aria-hidden="true">›</span></button>
+          <button type="button" id="glassExport"><span>Eksporto kontaktet</span><span aria-hidden="true">›</span></button>
+          <button type="button" id="glassInstall"><span>Instalo aplikacionin</span><span aria-hidden="true">›</span></button>
+        </div>
+        <div class="glass-settings-block"><button type="button" id="glassLogout" class="glass-signout"><span>Dil nga llogaria</span></button></div>
+      </section>
+      <section id="notesView" class="glass-extras hidden" aria-label="Shënimet e mia">
+        <div class="notes-intro"><p class="glass-section-caption">Shënime të shpejta, vetëm për ty.</p>
+        <button id="glassNoteNew" type="button" class="glass-inline-action">+ Shënim i ri</button></div>
+        <form id="glassNoteForm" class="glass-inner-card glass-note-form hidden">
+          <label>Titulli (opsional)<input id="glassNoteTitle" type="text" maxlength="100" autocomplete="off" placeholder="P.sh. Ide për takimin"></label>
+          <label>Shënimi<textarea id="glassNoteBody" rows="5" maxlength="4000" required placeholder="Shkruaj këtu…"></textarea></label>
+          <div class="glass-note-actions"><button type="button" id="glassNoteCancel">Anulo</button><button type="submit" id="glassNoteSave">Ruaj</button></div>
+        </form>
+        <p id="glassNotesStatus" class="glass-section-caption" role="status" aria-live="polite"></p>
+        <div id="glassNotesList" class="glass-notes-list"></div>
+      </section>
+      <section id="currencyView" class="glass-extras hidden" aria-label="Kursi i këmbimit">
+        <div class="glass-inner-card glass-fx-card">
+          <header class="glass-fx-heading"><div><span class="glass-kicker">Kursi i këmbimit</span><h2>Valuta në lekë</h2></div><span class="glass-fx-symbol" aria-hidden="true">↔</span></header>
+          <p class="glass-section-caption">Hap kursin e blerjes dhe të shitjes te burimi, ose bëj një llogari të shpejtë me një kurs që fut vetë.</p>
+          <a class="glass-fx-source-link" href="https://iliria98.com/" target="_blank" rel="noopener noreferrer"><span>Hap kurset e Iliria ’98</span><span aria-hidden="true">↗</span></a>
+          <details id="glassFxConverter" class="glass-item-details"><summary>Llogarit me kursin tënd</summary>
+            <div class="glass-fx-converter"><label>Shuma<input id="glassFxAmount" inputmode="decimal" placeholder="0,00" maxlength="14" autocomplete="off"></label>
+              <label>Valuta<select id="glassFxCode"><option>EUR</option><option>USD</option><option>CHF</option><option>GBP</option><option>CAD</option><option>AUD</option></select></label>
+              <label>Kursi në ALL për 1 njësi<input id="glassFxRate" inputmode="decimal" placeholder="P.sh. 90,00" maxlength="14" autocomplete="off"></label>
+              <label>Drejtimi<select id="glassFxSide"><option value="buy">Valutë → lekë</option><option value="sell">Lekë → valutë</option></select></label>
+            </div><output id="glassFxResult" aria-live="polite">—</output>
+            <p id="glassFxHint" class="glass-section-caption">Kur shet valutë, përdor kursin «Blerje» të sportelit.</p>
+          </details>
+          <p class="glass-section-caption glass-fx-note">Rezultati është orientues. Kursi në sportel mund të ndryshojë sipas pikës.</p>
+        </div>
+      </section>
       <section id="dashboardView">
         <div class="cards" id="kpiCards"></div>
         <div class="grid-2">
@@ -360,7 +448,7 @@ img{display:block;max-width:100%}
             <div class="pies" id="pies"></div>
           </div>
           <div class="panel card">
-            <div class="label">Ndjekje të afërta</div>
+            <div class="label">Follow up të afërta</div>
             <div style="font-weight:800;margin:4px 0 14px">Sot dhe të vonuara</div>
             <div id="upcomingList" class="list"></div>
             <div id="followupStats" class="metric-grid"></div>
@@ -372,7 +460,7 @@ img{display:block;max-width:100%}
         <div class="toolbar contacts-toolbar">
           <div class="toolbar-left">
             <input id="searchInput" class="input" placeholder="Kërko klient, telefon, zonë..." oninput="renderAll()">
-            <select id="statusFilter" class="select" onchange="renderAll()">
+            <select id="statusFilter" aria-label="Filtro sipas fazës" class="select" onchange="renderAll()">
               <option value="">Të gjitha fazat</option>
               <option value="i_ri">Lead i ri</option>
               <option value="kontaktuar">Kontaktuar</option>
@@ -388,14 +476,14 @@ img{display:block;max-width:100%}
             <select id="ownerFilter" class="select hidden" onchange="renderAll()"></select>
           </div>
           <div class="toolbar-right">
-            <select id="sortBy" class="select" onchange="renderAll()">
-              <option value="updated_desc">Rendit: Më të rejat</option>
-              <option value="updated_asc">Rendit: Më të vjetrat</option>
-              <option value="name_asc">Rendit: Emri A-Z</option>
-              <option value="name_desc">Rendit: Emri Z-A</option>
-              <option value="followup_asc">Rendit: Ndjekja më afër</option>
-              <option value="priority_desc">Rendit: Prioriteti</option>
-              <option value="status_asc">Rendit: Statusi</option>
+            <select id="sortBy" aria-label="Rendit klientët" class="select" onchange="renderAll()">
+              <option value="updated_desc">Më të rejat</option>
+              <option value="updated_asc">Më të vjetrat</option>
+              <option value="name_asc">Emri A-Z</option>
+              <option value="name_desc">Emri Z-A</option>
+              <option value="followup_asc">Follow up më i afërt</option>
+              <option value="priority_desc">Prioriteti</option>
+              <option value="status_asc">Statusi</option>
             </select>
           </div>
         </div>
@@ -405,6 +493,7 @@ img{display:block;max-width:100%}
             <tbody id="contactsBody"></tbody>
           </table>
         </div>
+        <div id="clientCards"></div>
       </section>
 
       <section id="pipelineView" class="hidden">
@@ -422,17 +511,29 @@ img{display:block;max-width:100%}
       </section>
 
       <section id="followupsView" class="hidden panel card">
-        <div class="toolbar" style="margin-bottom:14px">
+        <div class="toolbar followups-toolbar" style="margin-bottom:14px">
           <div>
             <div class="label">Menaxhimi</div>
-            <div style="font-weight:800;margin-top:4px">Follow-up</div>
+            <div class="glass-inner-heading" style="font-weight:800;margin-top:4px">Follow up</div>
           </div>
-          <select id="followupSort" class="select" style="max-width:240px" onchange="renderFollowups()">
-            <option value="date_asc">Rendit: Data më e afërt</option>
-            <option value="date_desc">Rendit: Data më e largët</option>
-            <option value="name_asc">Rendit: Emri A-Z</option>
+          <select id="followupSort" aria-label="Rendit follow up" class="select" style="max-width:240px" onchange="renderFollowups()">
+            <option value="date_asc">Data më e afërt</option>
+            <option value="date_desc">Data më e largët</option>
+            <option value="name_asc">Emri A-Z</option>
           </select>
+          <button type="button" id="quickFollowAdd" class="btn primary hidden" aria-controls="quickFollowForm" aria-expanded="false">+ Shto follow up</button>
         </div>
+        <p id="quickFollowStatus" class="small" role="status" aria-live="polite"></p>
+        <form id="quickFollowForm" class="glass-inner-card quick-follow-form hidden">
+          <label for="quickFollowName">Klienti</label>
+          <input id="quickFollowName" class="input" type="text" maxlength="120" autocomplete="off" placeholder="Fillo të shkruash emrin" aria-controls="quickFollowMatches" required>
+          <div id="quickFollowMatches" class="quick-follow-matches" aria-label="Klientët që përputhen"></div>
+          <div class="small">Nëse klienti nuk është në listë, shtohet kur ruan follow up.</div>
+          <label id="quickFollowPhoneRow">Telefon (opsional)<input id="quickFollowPhone" class="input" type="tel" maxlength="40" autocomplete="off"></label>
+          <label>Data<input id="quickFollowDate" class="input" type="date" required></label>
+          <label>Shënim (opsional)<textarea id="quickFollowNote" class="textarea" rows="2" maxlength="1000"></textarea></label>
+          <div class="quick-follow-actions"><button id="quickFollowCancel" class="btn" type="button">Anulo</button><button id="quickFollowSave" class="btn primary" type="submit">Ruaj</button></div>
+        </form>
         <div id="followupsList" class="list"></div>
       </section>
 
@@ -442,9 +543,9 @@ img{display:block;max-width:100%}
           <button id="agendaAdd" type="button" class="btn primary hidden">+ Aktivitet i ri</button>
         </div>
         <div class="agenda-controls">
-          <button id="agendaPrev" type="button" class="btn" aria-label="Periudha e mëparshme">‹</button>
+          <div class="agenda-navigation"><button id="agendaPrev" type="button" class="btn" aria-label="Periudha e mëparshme">‹</button>
           <button id="agendaToday" type="button" class="btn">Sot</button>
-          <button id="agendaNext" type="button" class="btn" aria-label="Periudha tjetër">›</button>
+          <button id="agendaNext" type="button" class="btn" aria-label="Periudha tjetër">›</button></div>
           <label>Data <input id="agendaDay" class="input" type="date" required></label>
           <label>Pamja <select id="agendaMode" class="select"><option value="day">Dita</option><option value="week">Java</option></select></label>
           <label id="agendaOwnerLabel" class="hidden">Agjenti <select id="agendaOwner" class="select"></select></label>
@@ -565,7 +666,7 @@ img{display:block;max-width:100%}
         </select>
       </div>
       <div class="field-group">
-        <div class="field-label">Data e ndjekjes</div>
+        <div class="field-label">Data e follow up</div>
         <input id="c_followup" class="input" type="date">
       </div>
       <div class="field-group">
@@ -577,7 +678,7 @@ img{display:block;max-width:100%}
         <textarea id="c_notes" class="textarea" placeholder="Shkruaj shënime" style="height:100px"></textarea>
       </div>
       <div class="field-group" style="grid-column:1/-1">
-        <div class="field-label">Shënim i ndjekjes</div>
+        <div class="field-label">Shënim i follow up</div>
         <textarea id="c_followupNote" class="textarea" placeholder="Shkruaj shënimin e ndjekjes" style="height:84px"></textarea>
       </div>
     </div></div>
@@ -602,7 +703,7 @@ img{display:block;max-width:100%}
 
     <div class="modal-soft-section"><div class="section-title">
       <div>
-        <div class="label">Ndjekje</div>
+        <div class="label">Follow up</div>
         <div style="font-weight:800;margin-top:4px">Statusi dhe planifikimi</div>
       </div>
     </div>
@@ -734,7 +835,7 @@ const teamColumns = [
   { key:'email', label:'Email', width:240 },
   { key:'role', label:'Roli', width:120 },
   { key:'contacts', label:'Kontakte', width:110 },
-  { key:'overdue', label:'Ndjekje në vonesë', width:150 },
+  { key:'overdue', label:'Follow up në vonesë', width:150 },
   { key:'actions', label:'Veprime', width:220 },
 ];
 
@@ -821,6 +922,11 @@ function serializeContact(payload){
     custom_fields: payload.customFields || []
   };
 }
+const CLIENT_TYPE_LABELS = new Map([
+  ['bleres','Blerës'],['shites','Shitës'],['qiramarres','Qiramarrës'],
+  ['qiradhenes','Qiradhënës'],['kompani','Kompani'],['investitor','Investitor']
+]);
+function clientTypeLabel(type){return CLIENT_TYPE_LABELS.get(String(type||'').trim().toLowerCase()) || 'Pa tip';}
 function mapContact(row){
   return {
     id: String(row.id),
@@ -992,6 +1098,8 @@ async function logout(){
   showLogin();
 }
 function showLogin(){
+  window.cmsGlassReset?.();
+  window.cmsGlassExtrasReset?.();
   document.getElementById('appScreen').classList.add('hidden');
   document.getElementById('loginScreen').classList.remove('hidden');
 }
@@ -1080,15 +1188,21 @@ async function agendaLoad(){
       const rows=data.filter(e=>e.event_date===date);
       if(!rows.length)day.append(agendaNode('p','small','Asnjë aktivitet.'));
       for(const row of rows){
-        const box=agendaNode('article','agenda-event');
+        const box=agendaNode('article','agenda-event glass-inner-card '+(row.kind==='task'?'glass-task-card':'glass-event-card'));
         box.append(agendaNode('div','agenda-time',row.start_time.slice(0,5)+(row.end_time?'–'+row.end_time.slice(0,5):'')));
-        const details=agendaNode('div');details.append(agendaNode('h4',null,row.title));
+        const details=agendaNode('div','glass-item-main');details.append(agendaNode('h4','glass-item-title',row.title));
         if(row.kind==='task'){
           const assigned=row.created_by!==row.owner_id;
-          details.append(agendaNode('span','agenda-task'+(row.completed_at?' agenda-task-done':''),(row.completed_at?'E kryer':'Detyrë në pritje')+(assigned?' · E caktuar':'') ));
+          details.append(agendaNode('span','agenda-task'+(row.completed_at?' agenda-task-done':''),(row.completed_at?'E kryer':assigned?'Detyrë e caktuar':'Në pritje') ));
         }
-        if(row.location)details.append(agendaNode('p','small',row.location));
-        if(row.notes)details.append(agendaNode('p',null,row.notes));
+        if(row.kind!=='task')details.append(agendaNode('span','glass-item-tag','Aktivitet'));
+        if(row.location||row.notes){
+          const more=agendaNode('details','glass-item-details');
+          more.append(agendaNode('summary',null,'Detajet'));
+          if(row.location)more.append(agendaNode('p',null,row.location));
+          if(row.notes)more.append(agendaNode('p',null,row.notes));
+          details.append(more);
+        }
         box.append(details);
         const controls=agendaNode('div','agenda-actions');
         if(row.kind==='task'&&row.owner_id===actor){
@@ -1186,7 +1300,7 @@ ag('agendaForm').addEventListener('submit',agendaSave);
 function setView(view, btn){
   if(view==='team'&&!isAdmin())return;
   currentView = view;
-  ['dashboard','contacts','pipeline','followups','agenda','team'].forEach(v => {
+  ['home','settings','notes','currency','dashboard','contacts','pipeline','followups','agenda','team'].forEach(v => {
     document.getElementById(v+'View').classList.toggle('hidden', v !== view);
   });
   document.querySelectorAll('.menu button').forEach(b => b.classList.remove('active'));
@@ -1196,6 +1310,8 @@ function setView(view, btn){
   if(view === 'followups') renderFollowups();
   if(view === 'team') renderTeam();
   if(view === 'agenda') agendaOpen();
+  window.cmsGlassReflect?.(view);
+  window.cmsGlassExtrasView?.(view);
 }
 function initApp(){
   showApp();
@@ -1218,12 +1334,14 @@ function initApp(){
   const ownerSelect = document.getElementById('c_owner');
   ownerSelect.innerHTML = getUsers().filter(u=>u.active!==false).map(u => `<option value="${u.id}">${escapeHtml(u.name)}${u.role==='admin' ? ' (Admin)' : ''}</option>`).join('');
   renderAll();
+  window.cmsGlassInit?.();
   if(window.cmsApplyRoute)window.cmsApplyRoute();
   buildTeamHead();
   enableTableResize(document.getElementById('contactsTable'));
   enableTableResize(document.getElementById('teamTable'));
 }
 function renderAll(){
+  window.cmsQuickFollowRender?.();
   renderDashboard();
   buildContactsHead();
   renderContacts();
@@ -1282,7 +1400,7 @@ function renderDashboard(){
     {title:'Total kontakte', value:total, note:canSeeTeamWork() ? 'Kontaktet e ekipit' : 'Portofoli yt'},
     {title:'Klientë VIP', value:vipCount, note:'Kontakte me prioritet të lartë'},
     {title:'Në negocim', value:negotiationCount, note:'Mundësi aktive'},
-    {title:'Ndjekje në vonesë', value:overdueCount, note:'Duhet veprim sot'}
+    {title:'Follow up në vonesë', value:overdueCount, note:'Duhet veprim sot'}
   ].map(k => `<div class="card"><div class="label">${k.title}</div><div class="kpi">${k.value}</div><div class="kpi-note">${k.note}</div></div>`).join('');
 
   const pct = (n) => total ? Math.round((n/total)*100) : 0;
@@ -1338,6 +1456,7 @@ function getCustomValue(contact, sourceName){
 }
 function renderContacts(){
   const data = filteredContacts();
+  window.cmsQuickClientCards?.(data);
   const customCols = getCustomColumns(data);
   const colspan = 9 + customCols.length;
   const rows = data.map(c => {
@@ -1346,7 +1465,7 @@ function renderContacts(){
     return `<tr>
       <td><div style="font-weight:800">${escapeHtml(c.name)}</div><div class="small">${escapeHtml(c.phone || '-')} · ${escapeHtml(c.email || '-')}</div></td>
       <td>${isManager()?escapeHtml(statusLabel(c.status)):`<select class="inline-select" onchange="updateContactField('${c.id}','status',this.value)">${statusOptionsHtml(c.status)}</select>`}</td>
-      <td><span>${escapeHtml(sourceLabel(c.source))}</span><div class="small">${escapeHtml(c.type || '-')}</div></td>
+      <td><span>${escapeHtml(sourceLabel(c.source))}</span><div class="small">${escapeHtml(clientTypeLabel(c.type))}</div></td>
       <td>${escapeHtml(c.zone || '-')}<div class="small">${escapeHtml(c.proptype || '-')}</div></td>
       <td>${(()=>{const f=contactLatestFollowup(c.id); const st=f ? ((f.status==='në_pritje' && f.dueDate && f.dueDate < today()) ? 'e_vonuar' : f.status) : null; return `${escapeHtml(f?.dueDate || c.followupDate || '-')}<div class=\"small\">${escapeHtml(f?.note || c.followupNote || '')}</div>${st ? `<div class=\"small\"><span class=\"badge ${followupBadgeClass(st)}\">${followupLabel(st)}</span></div>`:''}`;})()}</td>
       <td>${isManager()?escapeHtml(priorityLabel(c.priority)):`<select class="inline-select" onchange="updateContactField('${c.id}','priority',this.value)">${priorityOptionsHtml(c.priority)}</select>`}</td>
@@ -1370,20 +1489,29 @@ function renderFollowups(){
     const c = contacts.find(x=>x.id===f.contactId);
     const owner = c ? userById(c.ownerId) : null;
     const canEdit = isAdmin() || c?.ownerId === currentUser?.id;
-    return `<div class="list-item">
-      <div>
-        <div style="font-weight:800">${escapeHtml(c?.name || '-')}</div>
-        <div class="small">${escapeHtml(f.dueDate || '-')} · ${escapeHtml(f.note || 'Pa shënim')}</div>
-        <div class="small">Statusi: ${followupLabel(f.effectiveStatus)}</div>
-        ${f.resultNote ? `<div class="small">Rezultati: ${escapeHtml(f.resultNote)}</div>` : ''}
-        ${canSeeTeamWork() ? `<div class="small">Agjenti: ${escapeHtml(owner ? owner.name : '-')}</div>` : ''}
+    const date=f.dueDate&&/^\d{4}-\d{2}-\d{2}$/.test(f.dueDate)
+      ? new Intl.DateTimeFormat('sq-AL',{day:'numeric',month:'short',timeZone:'Europe/Tirane'}).format(new Date(f.dueDate+'T12:00:00Z'))
+      : 'Pa datë';
+    const noteBlock=f.note||f.resultNote
+      ? `<details class="glass-item-details"><summary>Shënimet</summary>${f.note?`<p>${escapeHtml(f.note)}</p>`:''}${f.resultNote?`<p><strong>Rezultati:</strong> ${escapeHtml(f.resultNote)}</p>`:''}</details>`:'';
+    const actions=canEdit
+      ? (f.effectiveStatus!=='e_kryer'
+        ? `<button class="btn" onclick="markFollowupCompleted('${f.id}')">Shëno të kryer</button>`
+        : `<button class="btn" onclick="markFollowupPending('${f.id}')">Rihap</button>`)
+      :'';
+    return `<article class="list-item glass-inner-card glass-follow-card">
+      <div class="glass-item-main">
+        <div class="glass-item-meta">${escapeHtml(date)}${canSeeTeamWork()&&owner?` · ${escapeHtml(owner.name)}`:''}</div>
+        <h3 class="glass-item-title">${escapeHtml(c?.name||'-')}</h3>
+        ${c ? `<span class="glass-client-type" aria-label="Tipi i klientit: ${escapeHtml(clientTypeLabel(c.type))}">${escapeHtml(clientTypeLabel(c.type))}</span>` : ''}
+        ${noteBlock}
       </div>
-      <div style="display:grid;gap:8px;justify-items:end">
+      <div class="glass-follow-side">
         <span class="badge ${followupBadgeClass(f.effectiveStatus)}">${followupLabel(f.effectiveStatus)}</span>
-        ${canEdit ? `<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">${f.effectiveStatus !== 'e_kryer' ? `<button class="btn" onclick="markFollowupCompleted('${f.id}')">Shëno të kryer</button>` : `<button class="btn" onclick="markFollowupPending('${f.id}')">Ktheje në pritje</button>`}</div>` : ''}
+        ${actions}
       </div>
-    </div>`;
-  }).join('') : '<div class="empty">S’ka ndjekje.</div>';
+    </article>`;
+  }).join('') : '<div class="empty">S’ka follow up.</div>';
 }
 function buildTeamHead(){
   const widths = JSON.parse(localStorage.getItem(DB_KEYS.widths) || '{}');
@@ -1871,13 +1999,13 @@ async function confirmDeactivateUser(action){
 async function markFollowupCompleted(id){
   if(isManager())return;
   const { data, error } = await sb.from('followups').update({ status:'e_kryer', completed:true, completed_at:new Date().toISOString() }).eq('id', Number(id)).select().single();
-  if(error){ alert('Gabim gjatë ruajtjes së ndjekjes.'); return; }
+  if(error){ alert('Gabim gjatë ruajtjes së follow up.'); return; }
   const mf = mapFollowup(data); const i = followups.findIndex(f=>f.id===id); if(i>-1) followups[i]=mf; renderAll();
 }
 async function markFollowupPending(id){
   if(isManager())return;
   const { data, error } = await sb.from('followups').update({ status:'në_pritje', completed:false, completed_at:null }).eq('id', Number(id)).select().single();
-  if(error){ alert('Gabim gjatë ruajtjes së ndjekjes.'); return; }
+  if(error){ alert('Gabim gjatë ruajtjes së follow up.'); return; }
   const mf = mapFollowup(data); const i = followups.findIndex(f=>f.id===id); if(i>-1) followups[i]=mf; renderAll();
 }
 const PIPELINE_STAGES = [
@@ -2056,6 +2184,9 @@ if(cmsRecovery){cmsPanel('cmsNewPasswordForm');}
 else {cmsSessionBoot=true;bootstrapSession().finally(()=>{cmsSessionBoot=false;});}
 </script>
 
+<script src="/mobile-extras.js" defer></script>
+<script src="/mobile-home.js" defer></script>
 <script src="/pwa.js" defer></script>
+<script src="/quick-followup.js"></script>
 </body>
 </html>
