@@ -1,6 +1,21 @@
 -- Draft: deploy only alongside the sending service, device UI and an end-to-end test.
 begin;
-alter table public.followups add column push_remind_at timestamptz;
+alter table public.followups add column push_remind_at timestamptz, add column push_remind_local time;
+create function extra_cms_private.cms_reminder_time() returns trigger
+language plpgsql set search_path='' as $
+begin
+ if new.push_remind_local is null then new.push_remind_at=null;
+ else
+   new.push_remind_at=(new.due_date + new.push_remind_local) at time zone 'Europe/Tirane';
+   if (new.push_remind_at at time zone 'Europe/Tirane') <> (new.due_date+new.push_remind_local) then
+     raise exception 'Invalid local reminder time';
+   end if;
+ end if;
+ return new;
+end$;
+revoke all on function extra_cms_private.cms_reminder_time() from public;
+create trigger cms_reminder_time before insert or update on public.followups
+ for each row execute function extra_cms_private.cms_reminder_time();
 create table public.cms_push_devices (
  id uuid primary key default gen_random_uuid(),
  owner_id uuid not null references auth.users(id) on delete cascade,
