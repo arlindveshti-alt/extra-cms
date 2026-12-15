@@ -1,6 +1,25 @@
 (() => {
   const button=document.getElementById('cmsPushToggle'),status=document.getElementById('cmsPushStatus');
   document.querySelector('.top-actions').after(status);
+  const prompt=document.getElementById('cmsPushPrompt');
+  const accept=document.getElementById('cmsPushAccept');
+  const offered=new Set(), promptPrefix='extra-cms-push-offered-v1:';
+  let refresh=0, promptActor=null;
+  function offerOnce(actor){
+    if(!prompt?.showModal||prompt.open||document.querySelector('dialog[open]')||offered.has(actor))return;
+    try{if(localStorage.getItem(promptPrefix+actor))return;}catch(e){}
+    prompt.showModal();
+    promptActor=actor;
+    offered.add(actor);
+    try{localStorage.setItem(promptPrefix+actor,'1');}catch(e){}
+  }
+  if(prompt&&accept){
+    accept.onclick=()=>{
+      const actor=promptActor;
+      prompt.close();
+      if(actor&&actor===currentUser?.id&&!button.disabled)void button.onclick();
+    };
+  }
   const localKey='extra-cms-push-owner';
   function message(msg){status.textContent=msg;status.classList.toggle('hidden',!msg);}
   function canPush(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;}
@@ -21,24 +40,48 @@
     }
     localStorage.removeItem(localKey);updateButton(false);
   }
-  window.cmsRemovePushDevice=async()=>{try{await remove();}finally{message('');button.classList.add('hidden');}};
+  window.cmsRemovePushDevice=async()=>{
+    ++refresh;key=null;promptActor=null;
+    if(prompt?.open)prompt.close();
+    try{await remove();}finally{message('');button.classList.add('hidden');}
+  };
   window.cmsRefreshPush=async()=>{
+    const generation=++refresh;
     button.classList.add('hidden');
+    key=null;
     if(!currentUser?.id)return;
     const actor=currentUser.id;
     try{
       const r=await fetch(SUPABASE_URL+'/functions/v1/cms-push-dispatch',{cache:'no-store'});
       if(!r.ok)return;
-      key=(await r.json()).publicKey;
-      if(!key||actor!==currentUser?.id)return;
-      const reg=canPush()?await getRegistration():null;
+      const candidate=(await r.json()).publicKey;
+      if(typeof candidate!=='string'||!candidate||actor!==currentUser?.id||generation!==refresh)return;
+      // A first-ever launch may still be installing the service worker.
+      const capable=canPush()&&!appleNeedsInstall();
+      const reg=capable?(await getRegistration()):null;
       const sub=await reg?.pushManager.getSubscription();
-      updateButton(!!sub&&localStorage.getItem(localKey)===actor);
+      if(actor!==currentUser?.id||generation!==refresh)return;
+      key=candidate;
+      let active=false;
+      try{active=!!sub&&localStorage.getItem(localKey)===actor;}catch(e){}
+      updateButton(active);
       button.classList.remove('hidden');
+      if(capable&&!active&&Notification.permission!=='denied'){
+        if(reg?.active)offerOnce(actor);
+        else navigator.serviceWorker.ready.then(async ready=>{
+          if(!ready?.active||generation!==refresh||actor!==currentUser?.id)return;
+          const existing=await ready.pushManager.getSubscription();
+          if(generation!==refresh||actor!==currentUser?.id||Notification.permission==='denied')return;
+          let owned=false;
+          try{owned=!!existing&&localStorage.getItem(localKey)===actor;}catch(e){}
+          updateButton(owned);
+          if(!owned&&!button.disabled)offerOnce(actor);
+        }).catch(()=>{});
+      }
     }catch(e){}
   };
   button.onclick=async()=>{
-    if(!currentUser?.id||!key)return;
+    if(!currentUser?.id||!key||button.disabled)return;
     if(appleNeedsInstall()){message('Shto EXTRA CMS në Home Screen dhe hape nga ikona, pastaj aktivizo njoftimet.');return;}
     if(!canPush()){message('Ky shfletues nuk ofron njoftime për këtë app.');return;}
     if(Notification.permission==='denied'){message('Lejo njoftimet nga cilësimet e pajisjes dhe provo përsëri.');return;}
@@ -46,13 +89,18 @@
     try{
       const actor=currentUser.id;
       if(button.getAttribute('aria-pressed')==='true'){await remove();message('Njoftimet u çaktivizuan në këtë pajisje.');return;}
-      const permission=await Notification.requestPermission();
+      const applicationServerKey=asBytes(key);
+      // In browsers that need a gesture, make the request in the click handler.
+      const permission=Notification.permission==='granted'?'granted':await Notification.requestPermission();
       if(permission!=='granted'){message('Njoftimet nuk u lejuan.');return;}
+      if(actor!==currentUser?.id||!key)return;
       const reg=await getRegistration();
+      if(actor!==currentUser?.id||!key)return;
       if(!reg?.active){message('Rifresko app-in dhe provo përsëri.');return;}
       let sub=await reg.pushManager.getSubscription();
       if(sub){await sub.unsubscribe();sub=null;}
-      sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:asBytes(key)});
+      if(actor!==currentUser?.id||!key)return;
+      sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey});
       try{
         const data=sub.toJSON(),keys=data.keys||{};
         if(actor!==currentUser?.id)throw Error('Account changed');
