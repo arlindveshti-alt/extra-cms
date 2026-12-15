@@ -2,7 +2,8 @@
 <html lang="sq">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<link rel="stylesheet" href="/mobile-home.css" />
 <meta name="theme-color" content="#f7f8fb" />
 <link rel="manifest" href="/manifest.webmanifest" />
 <link rel="apple-touch-icon" href="/icons/extra-192.png" />
@@ -347,6 +348,30 @@ img{display:block;max-width:100%}
     </aside>
 
     <main class="main">
+      <header id="glassHeader" class="glass-header hidden">
+        <button type="button" id="glassBack" class="glass-back" aria-label="Kthehu te fillimi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5.5-6.3 6.5 6.3 6.5"/></svg><span>Fillimi</span></button>
+        <h1 id="glassPageTitle" tabindex="-1"></h1>
+        <button type="button" id="glassPageAction" class="glass-page-action hidden"></button>
+      </header>
+      <section id="homeView" class="glass-home hidden" aria-labelledby="glassHomeTitle">
+        <div class="glass-brand"><img src="/icons/extra-192.png" id="glassBrandLogo" alt="" width="48" height="28"><h1 id="glassHomeTitle" tabindex="-1">EXTRA CMS</h1></div>
+        <nav class="glass-grid" id="glassHomeGrid" aria-label="Menuja kryesore">
+          <button type="button" class="glass-tile glass-tile--agenda" data-glass-route="agenda"><span class="glass-tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.6" y="5" width="16.8" height="15.1" rx="3"/><path d="M3.8 9.2h16.4M8.1 3v4.2M15.9 3v4.2M8 13h2M14 13h2M8 16.5h2"/></svg></span><span class="glass-tile-label">Agjenda</span></button>
+<button type="button" class="glass-tile glass-tile--followups" data-glass-route="followups"><span class="glass-tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.7"/><path d="M12 7.8v4.4l3.3 2M4.7 4.8l-1.4 2.4"/></svg></span><span class="glass-tile-label">Ndjekjet</span></button>
+<button type="button" class="glass-tile glass-tile--contacts" data-glass-route="contacts"><span class="glass-tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.1" cy="8.1" r="3.3"/><path d="M3.8 20v-2a4.8 4.8 0 0 1 4.8-4.7h3a4.8 4.8 0 0 1 4.8 4.7v2M17 5.2a3.2 3.2 0 0 1 0 6.1m1.7 2.8a3.9 3.9 0 0 1 1.8 3.3V20"/></svg></span><span class="glass-tile-label">Klientët</span></button>
+<button type="button" class="glass-tile glass-tile--settings" data-glass-route="settings"><span class="glass-tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 6.4h15.6M4.2 12h15.6M4.2 17.6h15.6"/><circle cx="9" cy="6.4" r="2" fill="var(--glass-icon-bg)"/><circle cx="15.3" cy="12" r="2" fill="var(--glass-icon-bg)"/><circle cx="9.8" cy="17.6" r="2" fill="var(--glass-icon-bg)"/></svg></span><span class="glass-tile-label">Cilësime</span></button>
+        </nav>
+      </section>
+      <section id="settingsView" class="glass-settings hidden">
+        <div class="glass-account"><div class="glass-account-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.1" cy="8.1" r="3.3"/><path d="M3.8 20v-2a4.8 4.8 0 0 1 4.8-4.7h3a4.8 4.8 0 0 1 4.8 4.7v2M17 5.2a3.2 3.2 0 0 1 0 6.1m1.7 2.8a3.9 3.9 0 0 1 1.8 3.3V20"/></svg></div><div><strong id="glassAccountName"></strong><p id="glassAccountRole"></p></div></div>
+        <div class="glass-settings-block">
+          <button type="button" data-glass-route="dashboard"><span>Përmbledhje</span><span aria-hidden="true">›</span></button>
+          <button type="button" data-glass-route="team" id="glassTeam"><span>Agjentët</span><span aria-hidden="true">›</span></button>
+          <button type="button" id="glassExport"><span>Eksporto kontaktet</span><span aria-hidden="true">›</span></button>
+          <button type="button" id="glassInstall"><span>Instalo aplikacionin</span><span aria-hidden="true">›</span></button>
+        </div>
+        <div class="glass-settings-block"><button type="button" id="glassLogout" class="glass-signout"><span>Dil nga llogaria</span></button></div>
+      </section>
       <section id="dashboardView">
         <div class="cards" id="kpiCards"></div>
         <div class="grid-2">
@@ -992,6 +1017,7 @@ async function logout(){
   showLogin();
 }
 function showLogin(){
+  window.cmsGlassReset?.();
   document.getElementById('appScreen').classList.add('hidden');
   document.getElementById('loginScreen').classList.remove('hidden');
 }
@@ -1186,7 +1212,7 @@ ag('agendaForm').addEventListener('submit',agendaSave);
 function setView(view, btn){
   if(view==='team'&&!isAdmin())return;
   currentView = view;
-  ['dashboard','contacts','pipeline','followups','agenda','team'].forEach(v => {
+  ['home','settings','dashboard','contacts','pipeline','followups','agenda','team'].forEach(v => {
     document.getElementById(v+'View').classList.toggle('hidden', v !== view);
   });
   document.querySelectorAll('.menu button').forEach(b => b.classList.remove('active'));
@@ -1196,6 +1222,7 @@ function setView(view, btn){
   if(view === 'followups') renderFollowups();
   if(view === 'team') renderTeam();
   if(view === 'agenda') agendaOpen();
+  window.cmsGlassReflect?.(view);
 }
 function initApp(){
   showApp();
@@ -1218,6 +1245,7 @@ function initApp(){
   const ownerSelect = document.getElementById('c_owner');
   ownerSelect.innerHTML = getUsers().filter(u=>u.active!==false).map(u => `<option value="${u.id}">${escapeHtml(u.name)}${u.role==='admin' ? ' (Admin)' : ''}</option>`).join('');
   renderAll();
+  window.cmsGlassInit?.();
   if(window.cmsApplyRoute)window.cmsApplyRoute();
   buildTeamHead();
   enableTableResize(document.getElementById('contactsTable'));
@@ -2056,6 +2084,7 @@ if(cmsRecovery){cmsPanel('cmsNewPasswordForm');}
 else {cmsSessionBoot=true;bootstrapSession().finally(()=>{cmsSessionBoot=false;});}
 </script>
 
+<script src="/mobile-home.js" defer></script>
 <script src="/pwa.js" defer></script>
 </body>
 </html>
