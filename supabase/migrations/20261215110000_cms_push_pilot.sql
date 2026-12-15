@@ -2,7 +2,7 @@
 begin;
 alter table public.followups add column push_remind_at timestamptz, add column push_remind_local time;
 create function extra_cms_private.cms_reminder_time() returns trigger
-language plpgsql set search_path='' as $
+language plpgsql set search_path='' as $$
 begin
  if new.push_remind_local is null then new.push_remind_at=null;
  else
@@ -12,7 +12,7 @@ begin
    end if;
  end if;
  return new;
-end$;
+end$$;
 revoke all on function extra_cms_private.cms_reminder_time() from public;
 create trigger cms_reminder_time before insert or update on public.followups
  for each row execute function extra_cms_private.cms_reminder_time();
