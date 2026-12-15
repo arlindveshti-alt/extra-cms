@@ -55,6 +55,7 @@
     if(!allowed()||busy||!form.reportValidity())return;
     const clientName=name.value.trim().replace(/\s+/g,' '), clientPhone=phone.value.trim();
     const due=$('quickFollowDate').value,note=$('quickFollowNote').value.trim(), actor=currentUser.id;
+    const reminder=window.cmsPushReady?$('quickFollowTime')?.value||'':'';
     if(!clientName||!due)return;
     if(clientPhone&&(!/^[+\d ()-]+$/.test(clientPhone)||digits(clientPhone).length<6)){notify('Shkruaj një numër telefoni të vlefshëm.');return;}
     let selected=options().find(c=>c.id===picked);
@@ -71,7 +72,8 @@
         contact=selected||mapContact({id:crypto.randomUUID(),owner_id:actor,full_name:clientName,phone:clientPhone,status:'i_ri',client_type:'bleres'});
         follow=persistDemo(contact,due,note);
       }else{
-        const {data,error}=await sb.rpc('cms_create_quick_followup',{p_contact_id:selected?Number(selected.id):null,p_name:clientName,p_phone:clientPhone,p_due:due,p_note:note});
+        const args={p_contact_id:selected?Number(selected.id):null,p_name:clientName,p_phone:clientPhone,p_due:due,p_note:note};
+        const {data,error}=await (reminder?sb.rpc('cms_create_quick_followup_with_reminder',{...args,p_reminder:reminder}):sb.rpc('cms_create_quick_followup',args));
         if(error)throw error;
         contact=mapContact(data.contact);follow=mapFollowup(data.followup);
       }
@@ -80,7 +82,7 @@
       close();renderAll();notify(selected?'Follow up u ruajt.':'Klienti dhe follow up u ruajtën.');
       $('quickFollowAdd').focus();
     }catch(error){
-      if(currentUser?.id===actor)notify(error?.message==='choose_existing_contact'?'Ka disa përputhje. Rifresko listën dhe zgjidh klientin.':'Ruajtja nuk u konfirmua. Kontrollo listën para se ta provosh sërish.');
+      if(currentUser?.id===actor)notify(error?.message==='reminder_must_be_in_future'?'Zgjidh një orë kujtese në të ardhmen.':error?.message==='choose_existing_contact'?'Ka disa përputhje. Rifresko listën dhe zgjidh klientin.':'Ruajtja nuk u konfirmua. Kontrollo listën para se ta provosh sërish.');
     }finally{busy=false;save.disabled=false;$('quickFollowCancel').disabled=false;}
   };
   window.cmsQuickFollowRender=()=>{

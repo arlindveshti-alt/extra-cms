@@ -82,5 +82,44 @@ await login(5);
 await assert.rejects(quick(null,'Inactive',null),/not_authorized/);
 await rows('reset role');await rows('set role anon');
 await assert.rejects(quick(null,'Anonymous',null),/permission denied/);
+if(process.argv.includes('--push')){
+ await rows('reset role');
+ await db.exec(`
+ create role service_role bypassrls;
+ create schema vault; create schema extensions;
+ create table vault.secrets(id uuid primary key default gen_random_uuid(),name text unique,secret text);
+ create view vault.decrypted_secrets as select id,name,secret as decrypted_secret from vault.secrets;
+ create function vault.create_secret(text,text,text) returns uuid language sql as $$insert into vault.secrets(secret,name) values($1,$2) returning id$$;
+ create function extensions.gen_random_bytes(integer) returns bytea language sql as $$select decode(repeat('ab',$1),'hex')$$;
+ alter table agenda_events add event_date date, add start_time time,add completed_at timestamptz;
+ `);
+ for(const file of ['20261215110000_cms_push_pilot.sql','20261215140000_push_safe_details.sql','20261215162500_cms_push_production_config.sql']){
+  await db.exec(fs.readFileSync(new URL('../supabase/migrations/'+file,import.meta.url),'utf8'));
+ }
+ const schedule=async(contact,name,date,time)=>(await rows('select cms_create_quick_followup_with_reminder($1,$2,null,$3,$4,$5) data',[contact,name,date,'Private note',time]))[0].data;
+ await login(2);
+ await assert.rejects(rows("select cms_push_service_keys()"),/permission denied/);
+ await assert.rejects(rows("select * from cms_push_queue"),/permission denied/);
+ await assert.rejects(schedule(null,'No past record','2020-01-01','10:00'),/reminder_must_be_in_future/);
+ await assert.rejects(schedule(3,'No access','2099-07-01','10:00'),/contact_unavailable/);
+ const entry=await schedule(2,'Existing','2099-07-01','10:00');
+ assert.equal(entry.followup.push_remind_local,'10:00:00');
+ assert.equal(entry.followup.user_id,id(2));
+ await rows('reset role');
+ const q=(await rows('select owner_id,kind,send_at from cms_push_queue where target_id=$1',[entry.followup.id]))[0];
+ assert.equal(q.owner_id,id(2));
+ assert.equal(q.kind,'followup');
+ assert.equal(q.send_at.toISOString(),'2099-07-01T08:00:00.000Z');
+ await login(2);
+ await rows('update followups set completed=true where id=$1',[entry.followup.id]);
+ await rows('reset role');
+ assert.equal((await rows("select id from cms_push_queue where kind='followup'")).length,0);
+ await rows('set role service_role');
+ const [keys]=await rows('select cms_push_service_keys($1,$2) keys',['A'.repeat(87),'B'.repeat(43)]);
+ const [keysAgain]=await rows('select cms_push_service_keys($1,$2) keys',['C'.repeat(87),'D'.repeat(43)]);
+ assert.equal(keys.keys.runner.length,64);
+ assert.deepEqual(keys.keys,keysAgain.keys,'no key rotation on duplicate initialization');
+ console.log('PASS: Quick Follow up reminder, no cross-agent scheduling, cancel, timezone, private receipt and key scope.');
+}
 await db.close();
 console.log('PASS: atomic client and follow-up, owner isolation, matching by name or phone, existing link, permissions, rollback.');
