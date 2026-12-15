@@ -9,9 +9,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f5f7fb; --card:#ffffff; --line:#d8e0ee; --text:#0f172a; --muted:#64748b;
-  --blue:#2f49eb; --green:#16a34a; --orange:#ea580c; --purple:#7c3aed; --red:#dc2626; --teal:#0891b2;
-  --soft:#eef3ff; --shadow:0 10px 30px rgba(15,23,42,.08); --radius:18px;
+  --bg:#f7f8fb; --card:#ffffff; --line:#e2e6ef; --text:#263247; --muted:#56647a;
+  --blue:#dce5f8; --green:#d8ede1; --orange:#f6e3d4; --purple:#e8dff2; --red:#f3dce0; --teal:#d6e9ed;
+  --soft:#eff3fa; --shadow:0 3px 12px rgba(35,52,78,.045); --radius:13px;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text)}
@@ -215,6 +215,59 @@ img{display:block;max-width:100%}
 .agenda-task{display:inline-block;margin-bottom:5px;padding:2px 7px;border-radius:12px;background:#eef2ff;color:#3730a3;font-size:.78rem;font-weight:700}.agenda-task-done{background:#ecfdf5;color:#065f46}
 .agenda-time{font-variant-numeric:tabular-nums;font-weight:700}
 @media(max-width:650px){.agenda-fields{grid-template-columns:1fr}.agenda-event{grid-template-columns:1fr}.agenda-controls label{flex:1 1 115px}.agenda-controls .input,.agenda-controls .select{width:100%}}
+
+.btn.primary,.menu button.active{background:#e0e9f8;color:#263f65;border-color:#cfdcf0}
+.btn.secondary{background:#edf1f8;color:#3b4f6d;border-color:#dce4ee}
+.btn.danger{background:#f8ecee;color:#75414b;border-color:#efdce1}
+.b-new,.b-vip{background:#e9eff9;color:#375279}.b-kontaktuar,.b-high{background:#f8eee5;color:#765137}
+.b-negocim{background:#f1ebf8;color:#674f82}.b-pritje{background:#e7f1f2;color:#375c61}.b-mbyllur{background:#e8f2eb;color:#42654e}.b-humbet{background:#f6eaed;color:#824b56}
+.pie span{color:#34445e;text-shadow:none}
+.login-brand{gap:8px}.login-card{max-width:390px}.login-logo{width:min(160px,100%)}
+.auth-form{display:grid;gap:10px;margin-top:16px}.auth-form label:not(.auth-choice){display:grid;gap:4px;color:#43516a;font-size:.85rem}
+.auth-choice{display:flex;gap:8px;align-items:center;font-size:.85rem;color:#43516a}.auth-choice input{accent-color:#526a91}
+.auth-link{border:0;background:none;color:#3f5679;text-decoration:underline;text-underline-offset:2px;padding:3px 0;cursor:pointer;text-align:left}
+.auth-status{min-height:1em;font-size:.83rem;color:#78404c;margin-top:10px}.auth-status.ok{color:#38634b}
+.auth-text{margin:0;color:var(--muted);font-size:.85rem}
+@media(max-width:900px){
+  .app{height:auto;min-height:100dvh;overflow:visible}
+  .layout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;height:auto;overflow:visible;gap:8px}
+  .main{display:block;overflow:visible;min-width:0}
+  .sidebar{position:static;padding:7px}.layout>*{min-width:0}
+  .menu{display:flex;flex-wrap:wrap;overflow:visible;gap:4px;padding:0}
+  .menu button{flex:1 0 auto;text-align:center;padding:7px 6px;white-space:normal;min-height:34px}
+  .topbar{position:static;padding:8px 10px}.top-actions{overflow:visible;flex:0 1 auto;padding:0}
+}
+@media(max-width:760px){
+  .topbar{gap:6px}.logo{height:26px}.brand{gap:7px}.brand-title{font-size:.83rem}
+  .top-actions{gap:4px;justify-content:flex-start}
+  .btn{min-height:34px;padding:6px 8px;border-radius:8px}
+  .contacts-toolbar,.contacts-toolbar .toolbar-left,.contacts-toolbar .toolbar-right{position:static;overflow:visible;min-width:0;flex-wrap:wrap;gap:5px}
+  .contacts-toolbar .toolbar-left{flex:1 1 100%}
+  .contacts-toolbar #searchInput{width:100%;max-width:none;flex:1 1 100%}
+  .contacts-toolbar #statusFilter,.contacts-toolbar #ownerFilter,.contacts-toolbar #sortBy{width:auto;min-width:0;max-width:100%;flex:1 1 105px}
+  .input,.select,.textarea,.inline-select{box-sizing:border-box;max-width:100%;min-width:0;padding:8px;border-radius:8px;font-size:16px}
+  .table-wrap,#teamView .table-wrap{overflow:visible;border:0}
+  #contactsTable,#teamTable,#contactsTable tbody,#teamTable tbody{display:block;min-width:0;width:100%;max-width:100%}
+  #contactsTable thead,#teamTable thead{display:none}
+  #contactsTable tr,#teamTable tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line)}
+  #contactsTable td,#teamTable td{display:none;min-width:0;padding:0;border:0;overflow-wrap:anywhere}
+  #contactsTable td:first-child,#contactsTable td:nth-child(2),#contactsTable td:last-child,#teamTable td:first-child,#teamTable td:nth-child(2),#teamTable td:last-child{display:block}
+  #contactsTable td:first-child,#teamTable td:first-child{grid-column:1;grid-row:1}
+  #contactsTable td:last-child,#teamTable td:last-child{grid-column:2;grid-row:1}
+  #contactsTable td:nth-child(2),#teamTable td:nth-child(2){grid-column:1/-1}
+  #contactsTable .inline-select{width:auto;max-width:100%;font-size:.84rem}
+  #contactsTable td.empty,#teamTable td.empty{grid-column:1/-1}
+  #teamTable td:last-child .btn{white-space:normal}
+  .cards,.metric-grid,.pies{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .card,.panel.card,.pie-card,.metric-card,.modal-soft-section{padding:9px;border-radius:10px}
+  .kpi{font-size:20px;margin-top:3px}.kpi-note{font-size:.71rem}.label,.metric-label{font-size:.65rem}
+  .pie{width:68px;height:68px;margin-bottom:4px}.pie::after{inset:9px}.pie span{font-size:14px}.pie-title{font-size:.73rem}
+  .panel,.agenda-day,#agendaForm{border-radius:10px;padding:9px;margin-bottom:7px}
+  .list-item{padding:8px;gap:6px;border-radius:9px;min-width:0}.list-item>*{min-width:0;overflow-wrap:anywhere}
+  #agendaStatus{margin:5px 0}.agenda-controls{gap:5px}.agenda-event{padding:6px 0;gap:4px}.agenda-heading{margin-bottom:7px}
+  .pipeline-wrap{display:grid;grid-template-columns:minmax(0,1fr);overflow:visible}.pipeline-col{min-width:0;max-width:none}
+  .login-wrap{padding:12px;min-height:100dvh}.login-card{padding:16px}
+}
 </style>
 </head>
 <body>
@@ -222,21 +275,29 @@ img{display:block;max-width:100%}
 <div id="loginScreen" class="login-wrap">
   <div class="login-card">
     <div class="login-brand">
-      <img id="loginLogo" class="login-logo" alt="Extra logo" />
-      <div>
-        <div style="font-size:28px;font-weight:800;letter-spacing:.3px">EXTRA CMS</div>
-        <div class="note">Sistemi i menaxhimit të klientit</div>
-      </div>
+      <img id="loginLogo" class="login-logo" alt="Extra" />
+      <div class="note">Sistemi i menaxhimit të klientit</div>
     </div>
-    <div style="height:18px"></div>
-    <input id="loginEmail" class="input" placeholder="Email" />
-    <div style="height:10px"></div>
-    <input id="loginPassword" class="input" type="password" placeholder="Fjalëkalimi" />
-    <div style="height:14px"></div>
-    <button class="btn primary" style="width:100%" onclick="login()">Hyr</button>
-    <div id="loginError" class="small" style="color:#b91c1c;margin-top:12px"></div>
-    <div style="height:14px"></div>
-    <div class="small">Hyr me përdoruesin real që krijove te Supabase Auth, jo me kredencialet demo të versionit lokal.</div>
+    <form id="cmsLoginForm" class="auth-form">
+      <label>Email<input id="loginEmail" name="username" class="input" type="email" autocomplete="username" autocapitalize="none" required /></label>
+      <label>Fjalëkalimi<input id="loginPassword" name="password" class="input" type="password" autocomplete="current-password" required /></label>
+      <label class="auth-choice"><input id="cmsRemember" type="checkbox" /> Ruaj fjalëkalimin në shfletues</label>
+      <button class="btn primary" type="submit">Hyr</button>
+      <button id="cmsForgot" class="auth-link" type="button">Harrove fjalëkalimin?</button>
+    </form>
+    <form id="cmsForgotForm" class="auth-form hidden">
+      <p class="auth-text">Vendos emailin e llogarisë për të kërkuar linkun e rikuperimit.</p>
+      <label>Email<input id="cmsResetEmail" class="input" type="email" autocomplete="email" autocapitalize="none" required /></label>
+      <button class="btn primary" type="submit">Dërgo linkun</button>
+      <button id="cmsBackLogin" class="auth-link" type="button">Kthehu te hyrja</button>
+    </form>
+    <form id="cmsNewPasswordForm" class="auth-form hidden">
+      <p class="auth-text">Vendos një fjalëkalim të ri me të paktën 10 karaktere.</p>
+      <label>Fjalëkalimi i ri<input id="cmsNewPassword" class="input" type="password" autocomplete="new-password" minlength="10" required /></label>
+      <label>Përsërit fjalëkalimin<input id="cmsConfirmPassword" class="input" type="password" autocomplete="new-password" minlength="10" required /></label>
+      <button class="btn primary" type="submit">Ndrysho fjalëkalimin</button>
+    </form>
+    <div id="loginError" class="auth-status" role="status" aria-live="polite"></div>
   </div>
 </div>
 
@@ -595,6 +656,8 @@ document.getElementById('loginLogo').src = LOGO;
 const SUPABASE_URL = 'https://jlwpitniuqelzhamarhb.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_fwmavgPudnBEARyTW0-wcg_nFWmeKsQ';
 const APP_URL = 'https://extra-cms.vercel.app';
+let cmsRecovery = /(?:^|[?#&])type=recovery(?:&|$)/.test(location.hash+location.search);
+let cmsSessionBoot = false;
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const DB_KEYS = { widths:'extra_cms_col_widths_v1' };
@@ -607,8 +670,37 @@ let notesLog = [];
 let editingContactId = null;
 let currentView = 'dashboard';
 let customFieldDraft = [];
-document.getElementById('loginEmail').addEventListener('keydown', e => { if(e.key==='Enter') login(); });
-document.getElementById('loginPassword').addEventListener('keydown', e => { if(e.key==='Enter') login(); });
+const cmsEl=id=>document.getElementById(id);
+function cmsPanel(view){
+  ['cmsLoginForm','cmsForgotForm','cmsNewPasswordForm'].forEach(id=>cmsEl(id).classList.toggle('hidden',id!==view));
+}
+function cmsMessage(message='',ok=false){
+  cmsEl('loginError').classList.toggle('ok',ok);cmsEl('loginError').textContent=message;
+}
+function cmsFormBusy(form,on){const btn=form.querySelector('button[type="submit"]');if(btn)btn.disabled=on;}
+cmsEl('cmsLoginForm').addEventListener('submit',e=>{e.preventDefault();login();});
+cmsEl('cmsForgot').onclick=()=>{cmsEl('cmsResetEmail').value=cmsEl('loginEmail').value;cmsMessage();cmsPanel('cmsForgotForm');cmsEl('cmsResetEmail').focus();};
+cmsEl('cmsBackLogin').onclick=()=>{cmsMessage();cmsPanel('cmsLoginForm');};
+cmsEl('cmsForgotForm').addEventListener('submit',async e=>{
+  e.preventDefault();const form=e.currentTarget;cmsFormBusy(form,true);cmsMessage();
+  try{
+    const {error}=await sb.auth.resetPasswordForEmail(cmsEl('cmsResetEmail').value.trim().toLowerCase(),{redirectTo:APP_URL});
+    if(error)throw error;
+    cmsMessage('Nëse llogaria mund të marrë email rikuperimi, kontrollo emailin dhe Spam.',true);
+  }catch(e){cmsMessage('Linku nuk u dërgua. Provo më vonë ose kontakto administratorin.');}
+  finally{cmsFormBusy(form,false);}
+});
+cmsEl('cmsNewPasswordForm').addEventListener('submit',async e=>{
+  e.preventDefault();const form=e.currentTarget;const pass=cmsEl('cmsNewPassword').value;
+  if(!cmsRecovery||pass!==cmsEl('cmsConfirmPassword').value){cmsMessage('Fjalëkalimet nuk përputhen ose linku nuk është i vlefshëm.');return;}
+  cmsFormBusy(form,true);
+  try{
+    const {error}=await sb.auth.updateUser({password:pass});if(error)throw error;
+    await sb.auth.signOut({scope:'global'});cmsRecovery=false;form.reset();cmsPanel('cmsLoginForm');
+    cmsMessage('Fjalëkalimi u ndryshua. Hyr me fjalëkalimin e ri.',true);
+  }catch(e){cmsMessage('Fjalëkalimi nuk u ndryshua. Kërko një link të ri ose kontakto administratorin.');}
+  finally{cmsFormBusy(form,false);}
+});
 
 const baseColumns = [
   { key:'name', label:'Kontakti', width:260 },
@@ -843,20 +935,19 @@ async function bootstrapSession(){
   setBusy(false);
 }
 async function login(){
-  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
-  const password = document.getElementById('loginPassword').value;
-  if(!email || !password){
-    document.getElementById('loginError').textContent = 'Plotëso email dhe password.';
-    return;
-  }
-  setBusy(true);
-  const { error } = await sb.auth.signInWithPassword({ email, password });
-  setBusy(false);
-  if(error){
-    document.getElementById('loginError').textContent = error.message || 'Login dështoi.';
-    return;
-  }
-  await bootstrapSession();
+  const form=cmsEl('cmsLoginForm');const email=cmsEl('loginEmail').value.trim().toLowerCase();const password=cmsEl('loginPassword').value;
+  if(!email||!password)return;
+  cmsMessage();cmsFormBusy(form,true);cmsSessionBoot=true;
+  try{
+    const {error}=await sb.auth.signInWithPassword({email,password});
+    if(error){cmsMessage(error.message==='Failed to fetch'?'Nuk lidhemi dot me serverin. Provo përsëri.':'Emaili ose fjalëkalimi nuk u pranua.');return;}
+    if(cmsEl('cmsRemember').checked&&window.PasswordCredential&&navigator.credentials?.store){
+      try{await navigator.credentials.store(new PasswordCredential(form));}catch(e){}
+    }
+    cmsEl('loginPassword').value='';
+    await bootstrapSession();
+  }catch(e){cmsMessage('Hyrja dështoi. Provo përsëri.');}
+  finally{cmsSessionBoot=false;cmsFormBusy(form,false);}
 }
 async function logout(){
   await sb.auth.signOut();
@@ -1156,12 +1247,12 @@ function renderDashboard(){
 
   const pct = (n) => total ? Math.round((n/total)*100) : 0;
   const pieData = [
-    {title:'Negocim', value:pct(negotiationCount), color:'#7c3aed'},
-    {title:'VIP', value:pct(vipCount), color:'#0891b2'},
-    {title:'Mbyllur', value:pct(data.filter(c=>c.status==='mbyllur').length), color:'#16a34a'},
-    {title:'I ri', value:pct(data.filter(c=>c.status==='i_ri').length), color:'#1d4ed8'},
-    {title:'Kontaktuar', value:pct(data.filter(c=>c.status==='kontaktuar').length), color:'#ea580c'},
-    {title:'Humbur', value:pct(data.filter(c=>c.status==='humbet').length), color:'#dc2626'}
+    {title:'Negocim', value:pct(negotiationCount), color:'#c9b9df'},
+    {title:'VIP', value:pct(vipCount), color:'#a8cdd5'},
+    {title:'Mbyllur', value:pct(data.filter(c=>c.status==='mbyllur').length), color:'#aed1b9'},
+    {title:'I ri', value:pct(data.filter(c=>c.status==='i_ri').length), color:'#aec5e8'},
+    {title:'Kontaktuar', value:pct(data.filter(c=>c.status==='kontaktuar').length), color:'#ebc4a7'},
+    {title:'Humbur', value:pct(data.filter(c=>c.status==='humbet').length), color:'#e4b4be'}
   ];
   document.getElementById('pies').innerHTML = pieData.map(p=>`
     <div class="pie-card">
@@ -1870,10 +1961,14 @@ function enableTableResize(table){
   }
 }
 document.querySelectorAll('.modal-backdrop').forEach(m=>m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('open'); }));
-sb.auth.onAuthStateChange((_event, session) => {
-  if(session?.user && !currentUser) bootstrapSession();
+sb.auth.onAuthStateChange((event,session)=>{
+  if(event==='PASSWORD_RECOVERY'){
+    cmsRecovery=true;showLogin();cmsPanel('cmsNewPasswordForm');cmsMessage();return;
+  }
+  if(session?.user&&!currentUser&&!cmsSessionBoot&&!cmsRecovery) setTimeout(()=>{if(!currentUser&&!cmsSessionBoot&&!cmsRecovery)bootstrapSession();},0);
 });
-bootstrapSession();
+if(cmsRecovery){cmsPanel('cmsNewPasswordForm');}
+else {cmsSessionBoot=true;bootstrapSession().finally(()=>{cmsSessionBoot=false;});}
 </script>
 
 </body>
