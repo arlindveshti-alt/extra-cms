@@ -461,6 +461,10 @@ img{display:block;max-width:100%}
             <label id="agendaAssignLabel" class="hidden">Për <select id="agendaAssign" class="select"></select></label>
             <label>Tipi <select id="agendaKind" class="select"><option value="event">Aktivitet</option><option value="task">Detyrë</option></select></label>
             <label class="agenda-wide">Titulli <input id="agendaTitle" class="input" maxlength="140" required></label>
+            <label id="agendaPushLabel" class="agenda-wide hidden">Lloji që shfaqet në njoftim
+              <select id="agendaPushKind" class="select"><option value="task">Detyrë</option><option value="call">Telefonatë</option><option value="meeting">Takim</option><option value="viewing">Vizitë prone</option></select>
+              <small>Telefoni shfaq vetëm llojin dhe orarin, jo titullin e plotë apo shënimet.</small>
+            </label>
             <label>Data <input id="agendaDate" class="input" type="date" required></label>
             <label>Ora e nisjes <input id="agendaStart" class="input" type="time" required></label>
             <label>Ora e mbarimit (opsionale) <input id="agendaEnd" class="input" type="time"></label>
@@ -1055,7 +1059,7 @@ async function agendaLoad(){
   if(!owner){status.textContent=ag('agendaOwner').options.length>1?'Zgjidh një agjent për të parë agjendën.':'Nuk ka ende agjentë të regjistruar.';return;}
   status.textContent='Po ngarkohet agjenda…';
   try{
-    const {data,error}=await sb.from('agenda_events').select('id,owner_id,created_by,kind,completed_at,event_date,start_time,end_time,title,location,notes').eq('owner_id',owner)
+    const {data,error}=await sb.from('agenda_events').select('id,owner_id,created_by,kind,completed_at,event_date,start_time,end_time,title,location,notes,notification_kind').eq('owner_id',owner)
       .gte('event_date',dates[0]).lte('event_date',dates[dates.length-1]).order('event_date').order('start_time').order('id');
     if(seq!==agenda.seq||actor!==currentUser?.id)return;
     if(error)throw error;
@@ -1096,6 +1100,7 @@ function agendaSyncKind(){
   const requiredTask=isAdmin()&&ag('agendaAssign').value!==currentUser?.id;
   if(requiredTask)ag('agendaKind').value='task';
   ag('agendaKind').disabled=requiredTask;
+  ag('agendaPushLabel').classList.toggle('hidden',!requiredTask);
 }
 function agendaEdit(row){
   if(!currentUser||agenda.saving||(row&&row.created_by!==currentUser.id))return;
@@ -1108,6 +1113,7 @@ function agendaEdit(row){
   const target=row?.owner_id||(isAdmin()?ag('agendaOwner').value:currentUser.id);
   if([...assigned.options].some(o=>o.value===target))assigned.value=target;
   ag('agendaKind').value=row?.kind||'event';
+  ag('agendaPushKind').value=row?.notification_kind||'task';
   agendaSyncKind();
   ag('agendaFormError').textContent='';ag('agendaFormTitle').textContent=row?'Ndrysho aktivitetin':'Aktivitet i ri';
   ag('agendaTitle').value=row?.title||'';ag('agendaDate').value=row?.event_date||ag('agendaDay').value;
@@ -1127,7 +1133,7 @@ async function agendaSave(event){
   if(!title||!date||!start||(end&&end<=start)){
     ag('agendaFormError').textContent='Plotëso titullin, datën dhe orën; ora e mbarimit duhet të jetë pas nisjes.';return;
   }
-  const payload={owner_id:owner,kind,title,event_date:date,start_time:start,end_time:end||null,location:ag('agendaPlace').value.trim()||null,notes:ag('agendaNotes').value.trim()||null};
+  const payload={owner_id:owner,kind,title,notification_kind:owner!==actor?ag('agendaPushKind').value:'task',event_date:date,start_time:start,end_time:end||null,location:ag('agendaPlace').value.trim()||null,notes:ag('agendaNotes').value.trim()||null};
   agenda.saving=true;ag('agendaSave').disabled=true;ag('agendaFormError').textContent='';
   try{
     const base=sb.from('agenda_events');

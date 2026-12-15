@@ -58,9 +58,12 @@ Deno.serve(async req=>{
           if(deviceError){failed=true;continue;}
           if(!device)continue;
           if(!validEndpoint(device.endpoint)){await sb.from("cms_push_devices").delete().eq("id",device.id);continue;}
+          const {data:detail,error:detailError}=await sb.rpc("cms_push_notice",{p_job:job.job_id,p_picked:job.picked_at});
+          if(detailError){failed=true;break;}
+          if(!detail)break;
           try{
             await webpush.sendNotification({endpoint:device.endpoint,keys:{p256dh:device.p256dh,auth:device.auth_key}},
-              JSON.stringify({kind:job.kind,id:String(job.job_id)}),{TTL:Math.min(MAX_TTL,remaining),timeout:3500,urgency:"normal",topic:"extra-"+String(job.job_id)});
+              JSON.stringify({kind:job.kind,id:String(job.job_id),detail}),{TTL:Math.min(MAX_TTL,remaining),timeout:3500,urgency:"normal",topic:"extra-"+String(job.job_id)});
             const {error:saveError}=await sb.from("cms_push_queue").update({sent_device_ids:[...delivered,device.id]})
               .eq("id",job.job_id).eq("owner_id",job.owner_id).eq("picked_at",job.picked_at).eq("state","working");
             if(saveError){failed=true;break;}
