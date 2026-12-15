@@ -136,7 +136,7 @@ html[data-cms-theme=dark] .glass-client-type { color: #c6d7f0; background: #2636
 #appScreen.cms-glass-mounted .glass-home {
   align-content: start;
   gap: clamp(11px, 2dvh, 18px);
-  padding-block-start: max(12px, calc(env(safe-area-inset-top) + 8px));
+  padding-block-start: max(clamp(22px, 6dvh, 54px), calc(env(safe-area-inset-top) + 12px));
   padding-block-end: 16px;
 }
 .cms-glass-mounted .glass-brand { gap: 3px; }
