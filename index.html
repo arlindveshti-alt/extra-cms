@@ -320,6 +320,31 @@ html[data-cms-theme=dark] :is(.logo,.login-logo,#glassBrandLogo){filter:brightne
   </form>
 </dialog>
 <dialog id="cmsInstallDialog" aria-labelledby="cmsInstallHeading"><h2 id="cmsInstallHeading">Instalo EXTRA CMS</h2><p id="cmsInstallInstructions"></p><form method="dialog"><button class="btn primary">Mbyll</button></form></dialog>
+<dialog id="cmsCalendar" class="cms-mfa-dialog" aria-labelledby="cmsCalendarTitle">
+  <div class="cms-calendar-sheet">
+    <h2 id="cmsCalendarTitle">Kalendari</h2>
+    <p>Shfaq agjendën, detyrat dhe Follow up-et e tua me datë. Ndryshimet i bën në Extra CMS; kalendari i telefonit i merr gjatë rifreskimit.</p>
+    <p>Emrat, numrat dhe shënimet e klientëve nuk përfshihen. Linku është privat. Mos e ndaj me askënd.</p>
+    <fieldset><legend>Apple Calendar</legend>
+      <p>Hape linkun në iPhone dhe konfirmo abonimin. Nuk të duhet llogari Google.</p>
+      <button class="btn" type="button" id="cmsCalendarApple">Përgatit linkun</button>
+      <button class="btn hidden" type="button" id="cmsCalendarAppleOpen">Hape në Apple Calendar</button>
+      <button class="btn hidden" type="button" id="cmsCalendarAppleStop">Çaktivizo Apple</button>
+    </fieldset>
+    <fieldset><legend>Google Calendar</legend>
+      <p>Në kompjuter, te Google Calendar zgjidh Kalendarë të tjerë → + → Nga URL. Ngjit linkun dhe pas shtimit aktivizo “Extra CMS” te kalendarët në telefon.</p>
+      <button class="btn" type="button" id="cmsCalendarGoogle">Përgatit linkun</button>
+      <button class="btn hidden" type="button" id="cmsCalendarGoogleStop">Çaktivizo Google</button>
+    </fieldset>
+    <div id="cmsCalendarLinkBlock" class="hidden">
+      <label for="cmsCalendarLink" id="cmsCalendarLinkLabel">Linku privat</label>
+      <input id="cmsCalendarLink" readonly autocomplete="off" spellcheck="false" />
+      <button class="btn" type="button" id="cmsCalendarCopy">Kopjo linkun</button>
+    </div>
+    <p role="status" aria-live="polite" id="cmsCalendarState"></p>
+    <form method="dialog"><button class="btn" type="submit">Mbyll</button></form>
+  </div>
+</dialog>
 <dialog id="cmsMfaSettings" class="cms-mfa-dialog" aria-labelledby="cmsMfaSettingTitle">
   <h2 id="cmsMfaSettingTitle">Verifikimi me dy hapa</h2>
   <p id="cmsMfaSettingMessage" role="status"></p>
@@ -395,6 +420,7 @@ html[data-cms-theme=dark] :is(.logo,.login-logo,#glassBrandLogo){filter:brightne
       <button id="adminOnlyUserBtn" class="btn secondary hidden" onclick="openUserModal()">+ Agjent</button>
       <button class="btn" onclick="exportCSV()">Eksporto CSV</button>
       <button id="cmsMfaDesktop" class="btn hidden" type="button">Siguria 2FA</button>
+      <button id="cmsCalendarDesktop" class="btn hidden" type="button">Kalendari</button>
       <button id="cmsPushToggle" class="btn hidden" type="button" aria-pressed="false">Aktivizo njoftimet</button>
       <button id="cmsInstallApp" class="btn hidden" type="button">Instalo app-in</button>
       <button class="btn danger" onclick="logout()">Dil</button>
@@ -455,6 +481,7 @@ html[data-cms-theme=dark] :is(.logo,.login-logo,#glassBrandLogo){filter:brightne
           <button type="button" id="glassExport"><span>Eksporto kontaktet</span><span aria-hidden="true">›</span></button>
           <button type="button" id="glassInstall"><span>Instalo aplikacionin</span><span aria-hidden="true">›</span></button>
           <button type="button" id="cmsMfaMobile" class="hidden">Siguria 2FA</button>
+          <button type="button" id="cmsCalendarMobile" class="hidden"><span>Kalendari</span><span aria-hidden="true">›</span></button>
           <button type="button" id="glassPushToggle" class="hidden" aria-pressed="false">Aktivizo njoftimet</button>
           <p class="small glass-push-status hidden" id="glassPushStatus" role="status" aria-live="polite"></p>
         </div>
@@ -2257,6 +2284,7 @@ if(cmsRecovery){cmsPanel('cmsNewPasswordForm');}
 else {cmsSessionBoot=true;document.addEventListener('DOMContentLoaded',()=>bootstrapSession().finally(()=>{cmsSessionBoot=false;}),{once:true});}
 </script>
 
+<script src="/calendar-client.js" defer></script>
 <script src="/mfa-client.js" defer></script>
 <script src="/mobile-extras.js" defer></script>
 <script src="/daily-motivation.js" defer></script>
