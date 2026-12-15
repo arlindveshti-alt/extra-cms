@@ -501,7 +501,7 @@ img{display:block;max-width:100%}
       <input id="u_name" class="input" placeholder="Emri i plotë *">
       <input id="u_email" class="input" placeholder="Email *">
       <input id="u_password" type="password" class="input" placeholder="Fjalëkalimi *">
-      <select id="u_role" class="select"><option value="agent">Agjent</option><option value="admin">Administrator</option></select>
+      <select id="u_role" class="select"><option value="agent">Agjent</option></select>
     </div>
     <div class="form-actions">
       <button class="btn" onclick="closeUserModal()">Anulo</button>
@@ -537,8 +537,8 @@ const LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABkAAAASNCAYAAAAb5ZLk
 document.getElementById('topLogo').src = LOGO;
 document.getElementById('loginLogo').src = LOGO;
 
-const SUPABASE_URL = 'https://zxfqdhqubhgmsgsqflxn.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp4ZnFkaHF1YmhnbXNnc3FmbHhuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM4NjY3MzcsImV4cCI6MjA4OTQ0MjczN30.S109tjjzE-BJU5T7zHQpZQM59FJ9_9lxZ1EFNC-AS1I';
+const SUPABASE_URL = 'https://jlwpitniuqelzhamarhb.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_fwmavgPudnBEARyTW0-wcg_nFWmeKsQ';
 const APP_URL = 'https://extra-cms.vercel.app';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -1248,7 +1248,6 @@ async function saveUser(){
   const full_name = document.getElementById('u_name').value.trim();
   const email = document.getElementById('u_email').value.trim().toLowerCase();
   const password = document.getElementById('u_password').value;
-  const role = document.getElementById('u_role').value;
 
   if(!full_name || !email || !password){
     alert('Plotëso emrin, emailin dhe fjalëkalimin.');
@@ -1273,7 +1272,7 @@ async function saveUser(){
       email,
       password,
       options: {
-        data: { full_name, role },
+        data: { full_name },
         emailRedirectTo: APP_URL
       }
     });
@@ -1315,7 +1314,7 @@ async function saveUser(){
     await loadProfiles();
     initApp();
     closeUserModal();
-    alert('Përdoruesi u krijua me sukses. Kontrollo emailin për verifikim.');
+    alert('Kërkesa u krijua. Pas verifikimit të emailit, aktivizo agjentin nga lista e përdoruesve.');
   } catch(err){
     console.error(err);
     alert(err?.message || 'Gabim gjatë krijimit të përdoruesit.');
