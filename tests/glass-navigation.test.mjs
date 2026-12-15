@@ -12,7 +12,7 @@ function create(html,{mobile=true,reduce=false,start=''}={}){
   w.matchMedia=(q)=>({matches:q.includes('prefers-reduced-motion')?reduce:q.includes('standalone')?true:q.includes('min-width: 0px')?true:mobile,addEventListener(){}});
   w.scrollTo=()=>{};
   w.Element.prototype.animate=function(frames,opts){motions.push({id:this.id,frames,opts});return {finished:Promise.resolve(),cancel(){}};};
-  w.alert=()=>{};
+  w.alert=()=>{};w.confirm=()=>true;
  }});
  return {w:d.window, $:id=>d.window.document.getElementById(id), errors,motions,close:()=>d.window.close()};
 }
@@ -23,11 +23,38 @@ await tick(100);
 assert.equal(visible(ui,'homeView'),true);
 assert.equal(visible(ui,'glassHeader'),false);
 const tabs=Array.from(ui.w.document.querySelectorAll('#glassHomeGrid button'));
-assert.deepEqual(tabs.map(x=>x.textContent.trim()),['Agjenda','Ndjekjet','Klientët','Cilësime']);
-for(const [i,id] of ['agenda','followups','contacts','settings'].entries()){
+assert.deepEqual(tabs.map(x=>x.textContent.trim()),['Agjenda','Ndjekjet','Klientët','Shënime','Këmbim','Cilësime']);
+for(const [i,id] of ['agenda','followups','contacts','notes','currency','settings'].entries()){
   tabs[i].click();await tick();
   assert.equal(visible(ui,id+'View'),true,id);
   assert.equal(visible(ui,'glassHeader'),true);
+  if(id==='agenda'){
+    assert.ok(ui.w.document.querySelectorAll('.glass-task-card,.glass-event-card').length>=2);
+    assert.equal(ui.w.document.querySelector('.glass-item-details').open,false);
+  }
+  if(id==='followups'){
+    assert.equal(ui.w.document.querySelectorAll('.glass-follow-card .badge').length,1);
+    assert.equal(ui.w.document.querySelector('.glass-follow-card details').open,false);
+  }
+  if(id==='notes'){
+    ui.$('glassNoteNew').click();
+    ui.$('glassNoteTitle').value='Shembull';
+    ui.$('glassNoteBody').value='<iframe src="bad">';
+    await ui.$('glassNoteForm').onsubmit({preventDefault(){}});
+    assert.match(ui.$('glassNotesList').textContent,/Shembull/);
+    assert.equal(ui.$('glassNotesList').querySelectorAll('iframe').length,0);
+    assert.equal(ui.$('glassNotesList').querySelector('details').open,false);
+  }
+  if(id==='currency'){
+    assert.equal(ui.w.document.querySelector('.glass-fx-source-link').getAttribute('href'),'https://iliria98.com/');
+    ui.$('glassFxAmount').value='10';
+    ui.$('glassFxRate').value='89,50';
+    ui.$('glassFxRate').dispatchEvent(new ui.w.Event('input'));
+    assert.match(ui.$('glassFxResult').textContent,/895\s+ALL/);
+    ui.$('glassFxRate').value='0';
+    ui.$('glassFxRate').dispatchEvent(new ui.w.Event('input'));
+    assert.equal(ui.$('glassFxResult').textContent,'—');
+  }
   ui.$('glassBack').click();await tick(85);
   assert.equal(visible(ui,'homeView'),true);
 }
@@ -43,4 +70,4 @@ const desktop=create(live,{mobile:false});await tick(100);assert.equal(visible(d
 const deep=create(live,{start:'#agenda'});await tick(100);assert.equal(visible(deep,'agendaView'),true);deep.$('glassBack').click();await tick();assert.equal(visible(deep,'homeView'),true);deep.close();
 assert.match(css,/grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
 assert.match(css,/prefers-reduced-motion/);
-console.log('PASS: 4 mobile tiles, each route, back button and browser history, forward/back blur frames, reduced motion, unchanged desktop, Agenda deep link.');
+console.log('PASS: 6 glass routes, collapsed Agenda and Follow-up details, safe note save, official link and local conversion, animated back and browser back, reduced motion and desktop.');

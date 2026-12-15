@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sq">
+<html lang="sq" data-cms-demo="glass">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -44,6 +44,70 @@
 }
 @media(max-width:350px){.glass-tile-label{font-size:14px}.glass-grid{gap:9px}.glass-tile{border-radius:20px}.glass-back span{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.glass-tile{transition:none}}
+
+.glass-extras{max-width:540px;margin:0 auto}
+.glass-inner-card{background:#fff;border:1px solid #e0e7f1;border-radius:16px}
+.glass-item-title{font-size:15px;font-weight:660;line-height:1.35;letter-spacing:-.018em;margin:1px 0 5px}
+.glass-item-meta,.glass-section-caption{font-size:12px;line-height:1.45;color:#51627a;margin:5px 0}
+.glass-item-details{font-size:12px;line-height:1.45;color:#4a5f7b;margin-top:7px}
+.glass-item-details summary{cursor:pointer;width:max-content;max-width:100%;padding:4px 0;color:#3d5991}
+.glass-item-details p,.glass-note-text{margin:4px 0 8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5}
+.glass-item-tag{display:inline-block;padding:3px 7px;border-radius:8px;font-size:11px;color:#3e5d69;background:#e6f1f4}
+.glass-follow-card{align-items:flex-start}
+.glass-follow-side{display:flex;flex-direction:column;align-items:flex-end;gap:8px;padding:3px 0;min-width:max-content}
+.glass-fx-card,.glass-note-form,.glass-note-card{padding:13px}
+.glass-fx-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.glass-fx-heading h2{font-size:18px;letter-spacing:-.025em;margin:3px 0 9px}
+.glass-kicker{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#546944}
+.glass-fx-converter{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:7px 0}
+.glass-fx-converter label{display:grid;gap:4px}
+.glass-fx-converter input,.glass-fx-converter select{width:100%;min-width:0;min-height:36px;padding:5px;border:1px solid #dce5f4;border-radius:8px;font:400 16px/1.2 system-ui,sans-serif;background:#fff;color:#26354b}
+#glassFxResult{display:block;font-size:15px;font-weight:650;color:#223957}
+.glass-fx-card a{color:#345ba0;font-size:12px;display:inline-flex;align-items:center;min-height:34px}
+.glass-inline-action,.glass-note-actions button{background:#eef3fc;border:1px solid #dbe5f5;color:#304e7a;border-radius:10px;padding:9px 12px;min-height:40px;font:650 13px/1.2 system-ui,sans-serif;cursor:pointer}
+.glass-note-form{display:grid;gap:8px;margin-top:10px}
+.glass-note-form label{display:grid;gap:4px;color:#455c78;font-size:12px}
+.glass-note-form input,.glass-note-form textarea{box-sizing:border-box;max-width:100%;min-width:0;width:100%;padding:8px;background:#fafcff;border:1px solid #dce5f4;border-radius:9px;color:#24364e;font:400 16px/1.35 system-ui,sans-serif}
+.glass-note-form textarea{resize:vertical}
+.glass-note-actions{display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-end;margin-top:4px}
+.glass-note-actions button.glass-note-remove{color:#922842;border-color:#f0dfe6;background:#fff7fa}
+.glass-notes-list{display:grid;gap:8px}
+.glass-note-contents summary{cursor:pointer;color:#273d5b}
+.glass-note-excerpt{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px;color:#596c83;font-size:12px}
+.glass-note-contents[open] .glass-note-excerpt{display:none}
+@media(min-width:0px){
+ .cms-glass-mounted .glass-home{gap:clamp(15px,4dvh,34px)}
+ .cms-glass-mounted .glass-grid{gap:10px}
+ .cms-glass-mounted .glass-tile{min-height:clamp(94px,15dvh,126px);border-radius:22px}
+ .glass-tile--notes .glass-tile-icon{--glass-icon-bg:#fbefd9;color:#775426}
+ .glass-tile--currency .glass-tile-icon{--glass-icon-bg:#e5f4e7;color:#2d6745}
+ .cms-glass-mounted[data-glass-view="agenda"],.cms-glass-mounted[data-glass-view="followups"]{background:linear-gradient(150deg,#eaf1fc,#f1f3fa 58%,#e6eef7)!important}
+ .cms-glass-mounted #agendaView.panel,.cms-glass-mounted #followupsView.panel{padding:0;border:0;background:transparent;box-shadow:none}
+ .cms-glass-mounted #agendaView .agenda-day{padding:0;border:0;margin-top:14px;background:transparent}
+ .cms-glass-mounted #agendaView .agenda-day h3{font-weight:630;font-size:13px;margin:5px 1px 7px;color:#4b627e}
+ .cms-glass-mounted #agendaView .agenda-event{padding:10px 11px;margin-bottom:8px;border-radius:16px;border:1px solid #ffffffc9;grid-template-columns:auto minmax(0,1fr);gap:5px 10px}
+ .cms-glass-mounted #agendaView .agenda-time{font-size:12px;font-weight:680;color:#3d5f95;font-variant-numeric:tabular-nums;line-height:1.45;padding-top:2px}
+ .cms-glass-mounted #agendaView .agenda-event h4.glass-item-title{font-size:14px;font-weight:670;line-height:1.32;margin:0 0 5px}
+ .cms-glass-mounted #agendaView .agenda-event .agenda-task{font-size:10px;font-weight:660;padding:3px 7px}
+ .cms-glass-mounted #agendaView .agenda-actions{grid-column:2;justify-content:flex-start;gap:5px}
+ .cms-glass-mounted #agendaView .agenda-actions .btn,.cms-glass-mounted .glass-follow-side .btn{font-size:11px;font-weight:650;min-height:37px;padding:5px 8px}
+ .cms-glass-mounted #agendaView .agenda-heading h2,.cms-glass-mounted #followupsView .toolbar .label,.cms-glass-mounted .glass-inner-heading{display:none}
+ .cms-glass-mounted #agendaAccess{margin:0;color:#556983;font-size:11px;line-height:1.36}
+ .cms-glass-mounted #agendaView .agenda-controls{gap:5px}
+ .cms-glass-mounted #followupsView .toolbar:has(>div) >div:first-child{display:none}
+ .cms-glass-mounted #followupsView .toolbar{justify-content:flex-end;margin-bottom:8px!important}
+ .cms-glass-mounted .glass-inner-card{background:#ffffffd4;box-shadow:0 5px 18px #49628712}
+ .cms-glass-mounted .glass-task-card{box-shadow:inset 2px 0 #a6b8df,0 5px 18px #49628712}
+ .cms-glass-mounted .glass-event-card{box-shadow:inset 2px 0 #a7ccbd,0 5px 18px #49628712}
+ .cms-glass-mounted .glass-follow-card{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;padding:10px 11px}
+ .cms-glass-mounted .glass-follow-side .badge{font-size:10px;font-weight:650}
+ .cms-glass-mounted .glass-note-card,.cms-glass-mounted .glass-fx-card{border-color:#e4ebf1}
+}
+@supports ((backdrop-filter:blur(10px)) or (-webkit-backdrop-filter:blur(10px))){
+ @media(min-width:0px){.cms-glass-mounted .glass-inner-card{background:#ffffff9c;backdrop-filter:blur(11px) saturate(123%);-webkit-backdrop-filter:blur(11px) saturate(123%)}}
+}
+
+.glass-fx-card .glass-fx-source-link{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #dce6f4;background:#f5f8ff;border-radius:12px;min-height:44px;padding:0 11px;margin:9px 0;text-decoration:none;font-size:13px;font-weight:660}.glass-fx-symbol{font-size:22px;color:#376c60;display:grid;place-items:center;width:39px;height:39px;background:#e5f4e7;border-radius:13px}
 
 @media(min-width:761px){body{background:#edf1fa}#appScreen{max-width:430px;margin:0 auto;box-shadow:0 0 60px #2c437822}}
 #glassHomeTitle::after{content:" · PROVË";opacity:.65}</style>
@@ -402,7 +466,9 @@ img{display:block;max-width:100%}
           <button type="button" class="glass-tile glass-tile--agenda" data-glass-route="agenda"><span class="glass-tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.6" y="5" width="16.8" height="15.1" rx="3"/><path d="M3.8 9.2h16.4M8.1 3v4.2M15.9 3v4.2M8 13h2M14 13h2M8 16.5h2"/></svg></span><span class="glass-tile-label">Agjenda</span></button>
 <button type="button" class="glass-tile glass-tile--followups" data-glass-route="followups"><span class="glass-tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.7"/><path d="M12 7.8v4.4l3.3 2M4.7 4.8l-1.4 2.4"/></svg></span><span class="glass-tile-label">Ndjekjet</span></button>
 <button type="button" class="glass-tile glass-tile--contacts" data-glass-route="contacts"><span class="glass-tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.1" cy="8.1" r="3.3"/><path d="M3.8 20v-2a4.8 4.8 0 0 1 4.8-4.7h3a4.8 4.8 0 0 1 4.8 4.7v2M17 5.2a3.2 3.2 0 0 1 0 6.1m1.7 2.8a3.9 3.9 0 0 1 1.8 3.3V20"/></svg></span><span class="glass-tile-label">Klientët</span></button>
-<button type="button" class="glass-tile glass-tile--settings" data-glass-route="settings"><span class="glass-tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 6.4h15.6M4.2 12h15.6M4.2 17.6h15.6"/><circle cx="9" cy="6.4" r="2" fill="var(--glass-icon-bg)"/><circle cx="15.3" cy="12" r="2" fill="var(--glass-icon-bg)"/><circle cx="9.8" cy="17.6" r="2" fill="var(--glass-icon-bg)"/></svg></span><span class="glass-tile-label">Cilësime</span></button>
+<button type="button" class="glass-tile glass-tile--notes" data-glass-route="notes"><span class="glass-tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.8h9l3.5 3.5v11.5a1.8 1.8 0 0 1-1.8 1.8H7A1.8 1.8 0 0 1 5.2 19V5.6A1.8 1.8 0 0 1 7 3.8m7.6.3v3.8h3.6M8.7 12h6.6m-6.6 4h6.6"/></svg></span><span class="glass-tile-label">Shënime</span></button>
+          <button type="button" class="glass-tile glass-tile--currency" data-glass-route="currency"><span class="glass-tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15m-4-4 4 4-4 4m5 4H5m4-4-4 4 4 4"/></svg></span><span class="glass-tile-label">Këmbim</span></button>
+          <button type="button" class="glass-tile glass-tile--settings" data-glass-route="settings"><span class="glass-tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 6.4h15.6M4.2 12h15.6M4.2 17.6h15.6"/><circle cx="9" cy="6.4" r="2" fill="var(--glass-icon-bg)"/><circle cx="15.3" cy="12" r="2" fill="var(--glass-icon-bg)"/><circle cx="9.8" cy="17.6" r="2" fill="var(--glass-icon-bg)"/></svg></span><span class="glass-tile-label">Cilësime</span></button>
         </nav>
       </section>
       <section id="settingsView" class="glass-settings hidden">
@@ -414,6 +480,33 @@ img{display:block;max-width:100%}
           <button type="button" id="glassInstall"><span>Instalo aplikacionin</span><span aria-hidden="true">›</span></button>
         </div>
         <div class="glass-settings-block"><button type="button" id="glassLogout" class="glass-signout"><span>Dil nga llogaria</span></button></div>
+      </section>
+      <section id="notesView" class="glass-extras hidden" aria-label="Shënimet e mia">
+        <p class="glass-section-caption">Shënimet e provës ruhen vetëm në këtë shfletues.</p>
+        <button id="glassNoteNew" type="button" class="glass-inline-action">+ Shënim i ri</button>
+        <form id="glassNoteForm" class="glass-inner-card glass-note-form hidden">
+          <label>Titulli (opsional)<input id="glassNoteTitle" type="text" maxlength="100" autocomplete="off" placeholder="P.sh. Ide për takimin"></label>
+          <label>Shënimi<textarea id="glassNoteBody" rows="5" maxlength="4000" required placeholder="Shkruaj këtu…"></textarea></label>
+          <div class="glass-note-actions"><button type="button" id="glassNoteCancel">Anulo</button><button type="submit" id="glassNoteSave">Ruaj</button></div>
+        </form>
+        <p id="glassNotesStatus" class="glass-section-caption" role="status" aria-live="polite"></p>
+        <div id="glassNotesList" class="glass-notes-list"></div>
+      </section>
+      <section id="currencyView" class="glass-extras hidden" aria-label="Kursi i këmbimit">
+        <div class="glass-inner-card glass-fx-card">
+          <header class="glass-fx-heading"><div><span class="glass-kicker">Kursi i këmbimit</span><h2>Valuta në lekë</h2></div><span class="glass-fx-symbol" aria-hidden="true">↔</span></header>
+          <p class="glass-section-caption">Hap kursin e blerjes dhe të shitjes te burimi, ose bëj një llogari të shpejtë me një kurs që fut vetë.</p>
+          <a class="glass-fx-source-link" href="https://iliria98.com/" target="_blank" rel="noopener noreferrer"><span>Hap kurset e Iliria ’98</span><span aria-hidden="true">↗</span></a>
+          <details id="glassFxConverter" class="glass-item-details"><summary>Llogarit me kursin tënd</summary>
+            <div class="glass-fx-converter"><label>Shuma<input id="glassFxAmount" inputmode="decimal" placeholder="0,00" maxlength="14" autocomplete="off"></label>
+              <label>Valuta<select id="glassFxCode"><option>EUR</option><option>USD</option><option>CHF</option><option>GBP</option><option>CAD</option><option>AUD</option></select></label>
+              <label>Kursi në ALL për 1 njësi<input id="glassFxRate" inputmode="decimal" placeholder="P.sh. 90,00" maxlength="14" autocomplete="off"></label>
+              <label>Drejtimi<select id="glassFxSide"><option value="buy">Valutë → lekë</option><option value="sell">Lekë → valutë</option></select></label>
+            </div><output id="glassFxResult" aria-live="polite">—</output>
+            <p id="glassFxHint" class="glass-section-caption">Kur shet valutë, përdor kursin «Blerje» të sportelit.</p>
+          </details>
+          <p class="glass-section-caption glass-fx-note">Rezultati është orientues. Kursi në sportel mund të ndryshojë sipas pikës.</p>
+        </div>
       </section>
       <section id="dashboardView">
         <div class="cards" id="kpiCards"></div>
@@ -493,7 +586,7 @@ img{display:block;max-width:100%}
         <div class="toolbar" style="margin-bottom:14px">
           <div>
             <div class="label">Menaxhimi</div>
-            <div style="font-weight:800;margin-top:4px">Follow-up</div>
+            <div class="glass-inner-heading" style="font-weight:800;margin-top:4px">Ndjekjet e klientëve</div>
           </div>
           <select id="followupSort" class="select" style="max-width:240px" onchange="renderFollowups()">
             <option value="date_asc">Rendit: Data më e afërt</option>
@@ -1080,6 +1173,7 @@ async function logout(){
 }
 function showLogin(){
   window.cmsGlassReset?.();
+  window.cmsGlassExtrasReset?.();
   document.getElementById('appScreen').classList.add('hidden');
   document.getElementById('loginScreen').classList.remove('hidden');
 }
@@ -1168,15 +1262,21 @@ async function agendaLoad(){
       const rows=data.filter(e=>e.event_date===date);
       if(!rows.length)day.append(agendaNode('p','small','Asnjë aktivitet.'));
       for(const row of rows){
-        const box=agendaNode('article','agenda-event');
+        const box=agendaNode('article','agenda-event glass-inner-card '+(row.kind==='task'?'glass-task-card':'glass-event-card'));
         box.append(agendaNode('div','agenda-time',row.start_time.slice(0,5)+(row.end_time?'–'+row.end_time.slice(0,5):'')));
-        const details=agendaNode('div');details.append(agendaNode('h4',null,row.title));
+        const details=agendaNode('div','glass-item-main');details.append(agendaNode('h4','glass-item-title',row.title));
         if(row.kind==='task'){
           const assigned=row.created_by!==row.owner_id;
-          details.append(agendaNode('span','agenda-task'+(row.completed_at?' agenda-task-done':''),(row.completed_at?'E kryer':'Detyrë në pritje')+(assigned?' · E caktuar':'') ));
+          details.append(agendaNode('span','agenda-task'+(row.completed_at?' agenda-task-done':''),(row.completed_at?'E kryer':assigned?'Detyrë e caktuar':'Në pritje') ));
         }
-        if(row.location)details.append(agendaNode('p','small',row.location));
-        if(row.notes)details.append(agendaNode('p',null,row.notes));
+        if(row.kind!=='task')details.append(agendaNode('span','glass-item-tag','Aktivitet'));
+        if(row.location||row.notes){
+          const more=agendaNode('details','glass-item-details');
+          more.append(agendaNode('summary',null,'Detajet'));
+          if(row.location)more.append(agendaNode('p',null,row.location));
+          if(row.notes)more.append(agendaNode('p',null,row.notes));
+          details.append(more);
+        }
         box.append(details);
         const controls=agendaNode('div','agenda-actions');
         if(row.kind==='task'&&row.owner_id===actor){
@@ -1274,7 +1374,7 @@ ag('agendaForm').addEventListener('submit',agendaSave);
 function setView(view, btn){
   if(view==='team'&&!isAdmin())return;
   currentView = view;
-  ['home','settings','dashboard','contacts','pipeline','followups','agenda','team'].forEach(v => {
+  ['home','settings','notes','currency','dashboard','contacts','pipeline','followups','agenda','team'].forEach(v => {
     document.getElementById(v+'View').classList.toggle('hidden', v !== view);
   });
   document.querySelectorAll('.menu button').forEach(b => b.classList.remove('active'));
@@ -1285,6 +1385,7 @@ function setView(view, btn){
   if(view === 'team') renderTeam();
   if(view === 'agenda') agendaOpen();
   window.cmsGlassReflect?.(view);
+  window.cmsGlassExtrasView?.(view);
 }
 function initApp(){
   showApp();
@@ -1460,19 +1561,27 @@ function renderFollowups(){
     const c = contacts.find(x=>x.id===f.contactId);
     const owner = c ? userById(c.ownerId) : null;
     const canEdit = isAdmin() || c?.ownerId === currentUser?.id;
-    return `<div class="list-item">
-      <div>
-        <div style="font-weight:800">${escapeHtml(c?.name || '-')}</div>
-        <div class="small">${escapeHtml(f.dueDate || '-')} · ${escapeHtml(f.note || 'Pa shënim')}</div>
-        <div class="small">Statusi: ${followupLabel(f.effectiveStatus)}</div>
-        ${f.resultNote ? `<div class="small">Rezultati: ${escapeHtml(f.resultNote)}</div>` : ''}
-        ${canSeeTeamWork() ? `<div class="small">Agjenti: ${escapeHtml(owner ? owner.name : '-')}</div>` : ''}
+    const date=f.dueDate&&/^\d{4}-\d{2}-\d{2}$/.test(f.dueDate)
+      ? new Intl.DateTimeFormat('sq-AL',{day:'numeric',month:'short',timeZone:'Europe/Tirane'}).format(new Date(f.dueDate+'T12:00:00Z'))
+      : 'Pa datë';
+    const noteBlock=f.note||f.resultNote
+      ? `<details class="glass-item-details"><summary>Shënimet</summary>${f.note?`<p>${escapeHtml(f.note)}</p>`:''}${f.resultNote?`<p><strong>Rezultati:</strong> ${escapeHtml(f.resultNote)}</p>`:''}</details>`:'';
+    const actions=canEdit
+      ? (f.effectiveStatus!=='e_kryer'
+        ? `<button class="btn" onclick="markFollowupCompleted('${f.id}')">Shëno të kryer</button>`
+        : `<button class="btn" onclick="markFollowupPending('${f.id}')">Rihap</button>`)
+      :'';
+    return `<article class="list-item glass-inner-card glass-follow-card">
+      <div class="glass-item-main">
+        <div class="glass-item-meta">${escapeHtml(date)}${canSeeTeamWork()&&owner?` · ${escapeHtml(owner.name)}`:''}</div>
+        <h3 class="glass-item-title">${escapeHtml(c?.name||'-')}</h3>
+        ${noteBlock}
       </div>
-      <div style="display:grid;gap:8px;justify-items:end">
+      <div class="glass-follow-side">
         <span class="badge ${followupBadgeClass(f.effectiveStatus)}">${followupLabel(f.effectiveStatus)}</span>
-        ${canEdit ? `<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">${f.effectiveStatus !== 'e_kryer' ? `<button class="btn" onclick="markFollowupCompleted('${f.id}')">Shëno të kryer</button>` : `<button class="btn" onclick="markFollowupPending('${f.id}')">Ktheje në pritje</button>`}</div>` : ''}
+        ${actions}
       </div>
-    </div>`;
+    </article>`;
   }).join('') : '<div class="empty">S’ka ndjekje.</div>';
 }
 function buildTeamHead(){
@@ -2147,12 +2256,128 @@ else {cmsSessionBoot=true;bootstrapSession().finally(()=>{cmsSessionBoot=false;}
 </script>
 
 <script>(() => {
+  const $=id=>document.getElementById(id);
+  const preview=document.documentElement.dataset.cmsDemo==='glass';
+  const form=$('glassNoteForm'),list=$('glassNotesList'), status=$('glassNotesStatus');
+  if(!form||!list)return;
+  const pending={account:null,seq:0,id:null,saving:false,rows:[]};
+  const out=msg=>status.textContent=msg;
+  const make=(tag,cls,value)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(value!==undefined)el.textContent=value;return el;};
+  const key=actor=>'extra-glass-notes-demo-v1:'+actor;
+  const id=()=>crypto.randomUUID();
+  async function db(action,actor,note,noteId){
+    if(preview){
+      let records;
+      try{records=JSON.parse(localStorage.getItem(key(actor))||'[]');if(!Array.isArray(records))records=[];}catch{records=[];}
+      if(action==='list')return records;
+      if(action==='delete')records=records.filter(x=>x.id!==noteId);
+      if(action==='save'){
+        const row={...note,id:noteId||id(),updated_at:new Date().toISOString()};
+        records=[row,...records.filter(x=>x.id!==row.id)];
+      }
+      localStorage.setItem(key(actor),JSON.stringify(records));return;
+    }
+    const col=sb.from('cms_personal_notes');
+    if(action==='list'){
+      const {data,error}=await col.select('id,title,body,updated_at').eq('owner_id',actor).order('updated_at',{ascending:false}).limit(200);
+      if(error)throw error;return data||[];
+    }
+    const write=action==='delete'
+      ? col.delete().eq('owner_id',actor).eq('id',noteId)
+      : noteId?col.update(note).eq('owner_id',actor).eq('id',noteId):col.insert({...note,owner_id:actor});
+    const {data,error}=await write.select('id').single();
+    if(error||!data)throw error||Error('Note unavailable');
+  }
+  function closeForm(){pending.id=null;form.reset();form.classList.add('hidden');}
+  function edit(note){
+    if(pending.saving||!currentUser?.id)return;
+    pending.id=note?.id||null;
+    $('glassNoteTitle').value=note?.title||'';
+    $('glassNoteBody').value=note?.body||'';
+    form.classList.remove('hidden');$('glassNoteBody').focus();
+  }
+  function render(records){
+    list.replaceChildren();
+    for(const note of records){
+      const card=make('article','glass-inner-card glass-note-card');
+      const contents=make('details','glass-note-contents');
+      const summary=make('summary');
+      const label=String(note.title||'').trim()||'Shënim';
+      summary.append(make('strong','glass-item-title',label));
+      summary.append(make('span','glass-note-excerpt',String(note.body||'').replace(/\s+/g,' ').trim()));
+      const body=make('p','glass-note-text',note.body||'');
+      const actions=make('div','glass-note-actions');
+      const change=make('button',null,'Ndrysho');change.type='button';change.onclick=()=>edit(note);
+      const remove=make('button','glass-note-remove','Fshi');remove.type='button';
+      remove.onclick=async()=>{
+        const actor=currentUser?.id;
+        if(!actor||pending.saving||!confirm('Ta fshij këtë shënim?'))return;
+        pending.saving=true;
+        try{await db('delete',actor,null,note.id);if(pending.account===actor){if(pending.id===note.id)closeForm();await load();}}
+        catch{if(pending.account===actor)out('Shënimi nuk u fshi. Provo përsëri.');}
+        finally{if(pending.account===actor)pending.saving=false;}
+      };
+      actions.append(change,remove);contents.append(summary,body,actions);card.append(contents);list.append(card);
+    }
+  }
+  async function load(){
+    const actor=currentUser?.id,seq=++pending.seq;
+    if(!actor)return;
+    if(pending.account!==actor){pending.account=actor;pending.rows=[];list.replaceChildren();closeForm();}
+    out('Po ngarkohen shënimet…');
+    try{
+      const rows=await db('list',actor);
+      if(seq!==pending.seq||actor!==currentUser?.id)return;
+      pending.rows=rows;render(rows);out(rows.length?'':'Nuk ke ende shënime.');
+    }catch{if(seq===pending.seq)out('Nuk u ngarkuan shënimet. Hape sërish këtë pamje.');}
+  }
+  $('glassNoteNew').onclick=()=>edit(null);
+  $('glassNoteCancel').onclick=()=>{if(!pending.saving)closeForm();};
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    const actor=currentUser?.id;
+    if(!actor||pending.saving)return;
+    const title=$('glassNoteTitle').value.trim(),body=$('glassNoteBody').value.trim();
+    if(!body||title.length>100||body.length>4000){out('Shkruaj një shënim deri në 4 000 karaktere.');return;}
+    pending.saving=true;$('glassNoteSave').disabled=true;
+    try{
+      await db('save',actor,{title,body},pending.id);
+      if(actor===currentUser?.id&&pending.account===actor){closeForm();await load();}
+    }catch{if(actor===pending.account)out('Shënimi nuk u ruajt. Teksti është ende në formular.');}
+    finally{if(actor===pending.account){pending.saving=false;$('glassNoteSave').disabled=false;}}
+  };
+  function decimal(value){
+    const raw=value.trim().replace(',','.');
+    return /^[0-9]{1,9}(?:\.[0-9]{1,6})?$/.test(raw)?Number(raw):NaN;
+  }
+  function calc(){
+    const amount=decimal($('glassFxAmount').value),rate=decimal($('glassFxRate').value);
+    const target=$('glassFxCode').value,side=$('glassFxSide').value;
+    $('glassFxHint').textContent=side==='buy'?'Kur shet valutë, përdor kursin «Blerje» të sportelit.':'Kur blen valutë, përdor kursin «Shitje» të sportelit.';
+    const canCalculate=Number.isFinite(amount)&&Number.isFinite(rate)&&amount>=0&&rate>0&&['buy','sell'].includes(side)&&/^[A-Z]{3}$/.test(target);
+    if(!canCalculate){$('glassFxResult').textContent='—';return;}
+    const result=side==='buy'?amount*rate:amount/rate;
+    $('glassFxResult').textContent='≈ '+new Intl.NumberFormat('sq-AL',{maximumFractionDigits:2}).format(result)+' '+(side==='buy'?'ALL':target);
+  }
+  for(const field of ['glassFxAmount','glassFxRate','glassFxCode','glassFxSide'])$(field).addEventListener('input',calc);
+  window.cmsGlassExtrasView=view=>{
+    if(view==='notes')void load();
+    if(view==='currency')calc();
+  };
+  window.cmsGlassExtrasReset=()=>{
+    ++pending.seq;pending.account=null;pending.id=null;pending.saving=false;pending.rows=[];
+    $('glassNoteSave').disabled=false;list.replaceChildren();out('');closeForm();
+    $('glassFxAmount').value='';$('glassFxRate').value='';$('glassFxResult').textContent='—';
+
+  };
+})();</script>
+<script>(() => {
   const app=document.getElementById('appScreen');
   if(!app)return;
   const $=id=>document.getElementById(id);
   const mq=matchMedia('(min-width: 0px)');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const labels={home:'EXTRA CMS',contacts:'Klientët',followups:'Ndjekjet',agenda:'Agjenda',settings:'Cilësime',dashboard:'Përmbledhje',team:'Agjentët',pipeline:'Pipeline'};
+  const labels={home:'EXTRA CMS',contacts:'Klientët',followups:'Ndjekjet',agenda:'Agjenda',settings:'Cilësime',dashboard:'Përmbledhje',team:'Agjentët',pipeline:'Pipeline',notes:'Shënime',currency:'Këmbim valutor'};
   const back=$('glassBack'),title=$('glassPageTitle'),action=$('glassPageAction');
   let actor=null,serial=0,pathKey='',lastTile=null,animations=[];
   function valid(view){return Object.hasOwn(labels,view)&&(view!=='team'||isAdmin());}
@@ -2223,7 +2448,7 @@ else {cmsSessionBoot=true;bootstrapSession().finally(()=>{cmsSessionBoot=false;}
     if(!enabled()){
       ++serial;stopAnimations();
       app.classList.remove('cms-glass-mounted');
-      if(currentView==='home'||currentView==='settings')openView('dashboard',document.querySelector('.menu button'));
+      if(['home','settings','notes','currency'].includes(currentView))openView('dashboard',document.querySelector('.menu button'));
       return;
     }
     app.classList.add('cms-glass-mounted','cms-glass-surface');

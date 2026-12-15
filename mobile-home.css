@@ -39,3 +39,67 @@
 }
 @media(max-width:350px){.glass-tile-label{font-size:14px}.glass-grid{gap:9px}.glass-tile{border-radius:20px}.glass-back span{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.glass-tile{transition:none}}
+
+.glass-extras{max-width:540px;margin:0 auto}
+.glass-inner-card{background:#fff;border:1px solid #e0e7f1;border-radius:16px}
+.glass-item-title{font-size:15px;font-weight:660;line-height:1.35;letter-spacing:-.018em;margin:1px 0 5px}
+.glass-item-meta,.glass-section-caption{font-size:12px;line-height:1.45;color:#51627a;margin:5px 0}
+.glass-item-details{font-size:12px;line-height:1.45;color:#4a5f7b;margin-top:7px}
+.glass-item-details summary{cursor:pointer;width:max-content;max-width:100%;padding:4px 0;color:#3d5991}
+.glass-item-details p,.glass-note-text{margin:4px 0 8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5}
+.glass-item-tag{display:inline-block;padding:3px 7px;border-radius:8px;font-size:11px;color:#3e5d69;background:#e6f1f4}
+.glass-follow-card{align-items:flex-start}
+.glass-follow-side{display:flex;flex-direction:column;align-items:flex-end;gap:8px;padding:3px 0;min-width:max-content}
+.glass-fx-card,.glass-note-form,.glass-note-card{padding:13px}
+.glass-fx-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.glass-fx-heading h2{font-size:18px;letter-spacing:-.025em;margin:3px 0 9px}
+.glass-kicker{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#546944}
+.glass-fx-converter{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:7px 0}
+.glass-fx-converter label{display:grid;gap:4px}
+.glass-fx-converter input,.glass-fx-converter select{width:100%;min-width:0;min-height:36px;padding:5px;border:1px solid #dce5f4;border-radius:8px;font:400 16px/1.2 system-ui,sans-serif;background:#fff;color:#26354b}
+#glassFxResult{display:block;font-size:15px;font-weight:650;color:#223957}
+.glass-fx-card a{color:#345ba0;font-size:12px;display:inline-flex;align-items:center;min-height:34px}
+.glass-inline-action,.glass-note-actions button{background:#eef3fc;border:1px solid #dbe5f5;color:#304e7a;border-radius:10px;padding:9px 12px;min-height:40px;font:650 13px/1.2 system-ui,sans-serif;cursor:pointer}
+.glass-note-form{display:grid;gap:8px;margin-top:10px}
+.glass-note-form label{display:grid;gap:4px;color:#455c78;font-size:12px}
+.glass-note-form input,.glass-note-form textarea{box-sizing:border-box;max-width:100%;min-width:0;width:100%;padding:8px;background:#fafcff;border:1px solid #dce5f4;border-radius:9px;color:#24364e;font:400 16px/1.35 system-ui,sans-serif}
+.glass-note-form textarea{resize:vertical}
+.glass-note-actions{display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-end;margin-top:4px}
+.glass-note-actions button.glass-note-remove{color:#922842;border-color:#f0dfe6;background:#fff7fa}
+.glass-notes-list{display:grid;gap:8px}
+.glass-note-contents summary{cursor:pointer;color:#273d5b}
+.glass-note-excerpt{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px;color:#596c83;font-size:12px}
+.glass-note-contents[open] .glass-note-excerpt{display:none}
+@media(max-width:760px){
+ .cms-glass-mounted .glass-home{gap:clamp(15px,4dvh,34px)}
+ .cms-glass-mounted .glass-grid{gap:10px}
+ .cms-glass-mounted .glass-tile{min-height:clamp(94px,15dvh,126px);border-radius:22px}
+ .glass-tile--notes .glass-tile-icon{--glass-icon-bg:#fbefd9;color:#775426}
+ .glass-tile--currency .glass-tile-icon{--glass-icon-bg:#e5f4e7;color:#2d6745}
+ .cms-glass-mounted[data-glass-view="agenda"],.cms-glass-mounted[data-glass-view="followups"]{background:linear-gradient(150deg,#eaf1fc,#f1f3fa 58%,#e6eef7)!important}
+ .cms-glass-mounted #agendaView.panel,.cms-glass-mounted #followupsView.panel{padding:0;border:0;background:transparent;box-shadow:none}
+ .cms-glass-mounted #agendaView .agenda-day{padding:0;border:0;margin-top:14px;background:transparent}
+ .cms-glass-mounted #agendaView .agenda-day h3{font-weight:630;font-size:13px;margin:5px 1px 7px;color:#4b627e}
+ .cms-glass-mounted #agendaView .agenda-event{padding:10px 11px;margin-bottom:8px;border-radius:16px;border:1px solid #ffffffc9;grid-template-columns:auto minmax(0,1fr);gap:5px 10px}
+ .cms-glass-mounted #agendaView .agenda-time{font-size:12px;font-weight:680;color:#3d5f95;font-variant-numeric:tabular-nums;line-height:1.45;padding-top:2px}
+ .cms-glass-mounted #agendaView .agenda-event h4.glass-item-title{font-size:14px;font-weight:670;line-height:1.32;margin:0 0 5px}
+ .cms-glass-mounted #agendaView .agenda-event .agenda-task{font-size:10px;font-weight:660;padding:3px 7px}
+ .cms-glass-mounted #agendaView .agenda-actions{grid-column:2;justify-content:flex-start;gap:5px}
+ .cms-glass-mounted #agendaView .agenda-actions .btn,.cms-glass-mounted .glass-follow-side .btn{font-size:11px;font-weight:650;min-height:37px;padding:5px 8px}
+ .cms-glass-mounted #agendaView .agenda-heading h2,.cms-glass-mounted #followupsView .toolbar .label,.cms-glass-mounted .glass-inner-heading{display:none}
+ .cms-glass-mounted #agendaAccess{margin:0;color:#556983;font-size:11px;line-height:1.36}
+ .cms-glass-mounted #agendaView .agenda-controls{gap:5px}
+ .cms-glass-mounted #followupsView .toolbar:has(>div) >div:first-child{display:none}
+ .cms-glass-mounted #followupsView .toolbar{justify-content:flex-end;margin-bottom:8px!important}
+ .cms-glass-mounted .glass-inner-card{background:#ffffffd4;box-shadow:0 5px 18px #49628712}
+ .cms-glass-mounted .glass-task-card{box-shadow:inset 2px 0 #a6b8df,0 5px 18px #49628712}
+ .cms-glass-mounted .glass-event-card{box-shadow:inset 2px 0 #a7ccbd,0 5px 18px #49628712}
+ .cms-glass-mounted .glass-follow-card{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;padding:10px 11px}
+ .cms-glass-mounted .glass-follow-side .badge{font-size:10px;font-weight:650}
+ .cms-glass-mounted .glass-note-card,.cms-glass-mounted .glass-fx-card{border-color:#e4ebf1}
+}
+@supports ((backdrop-filter:blur(10px)) or (-webkit-backdrop-filter:blur(10px))){
+ @media(max-width:760px){.cms-glass-mounted .glass-inner-card{background:#ffffff9c;backdrop-filter:blur(11px) saturate(123%);-webkit-backdrop-filter:blur(11px) saturate(123%)}}
+}
+
+.glass-fx-card .glass-fx-source-link{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #dce6f4;background:#f5f8ff;border-radius:12px;min-height:44px;padding:0 11px;margin:9px 0;text-decoration:none;font-size:13px;font-weight:660}.glass-fx-symbol{font-size:22px;color:#376c60;display:grid;place-items:center;width:39px;height:39px;background:#e5f4e7;border-radius:13px}

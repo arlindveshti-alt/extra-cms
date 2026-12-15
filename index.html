@@ -359,7 +359,9 @@ img{display:block;max-width:100%}
           <button type="button" class="glass-tile glass-tile--agenda" data-glass-route="agenda"><span class="glass-tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.6" y="5" width="16.8" height="15.1" rx="3"/><path d="M3.8 9.2h16.4M8.1 3v4.2M15.9 3v4.2M8 13h2M14 13h2M8 16.5h2"/></svg></span><span class="glass-tile-label">Agjenda</span></button>
 <button type="button" class="glass-tile glass-tile--followups" data-glass-route="followups"><span class="glass-tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.7"/><path d="M12 7.8v4.4l3.3 2M4.7 4.8l-1.4 2.4"/></svg></span><span class="glass-tile-label">Ndjekjet</span></button>
 <button type="button" class="glass-tile glass-tile--contacts" data-glass-route="contacts"><span class="glass-tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.1" cy="8.1" r="3.3"/><path d="M3.8 20v-2a4.8 4.8 0 0 1 4.8-4.7h3a4.8 4.8 0 0 1 4.8 4.7v2M17 5.2a3.2 3.2 0 0 1 0 6.1m1.7 2.8a3.9 3.9 0 0 1 1.8 3.3V20"/></svg></span><span class="glass-tile-label">Klientët</span></button>
-<button type="button" class="glass-tile glass-tile--settings" data-glass-route="settings"><span class="glass-tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 6.4h15.6M4.2 12h15.6M4.2 17.6h15.6"/><circle cx="9" cy="6.4" r="2" fill="var(--glass-icon-bg)"/><circle cx="15.3" cy="12" r="2" fill="var(--glass-icon-bg)"/><circle cx="9.8" cy="17.6" r="2" fill="var(--glass-icon-bg)"/></svg></span><span class="glass-tile-label">Cilësime</span></button>
+<button type="button" class="glass-tile glass-tile--notes" data-glass-route="notes"><span class="glass-tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.8h9l3.5 3.5v11.5a1.8 1.8 0 0 1-1.8 1.8H7A1.8 1.8 0 0 1 5.2 19V5.6A1.8 1.8 0 0 1 7 3.8m7.6.3v3.8h3.6M8.7 12h6.6m-6.6 4h6.6"/></svg></span><span class="glass-tile-label">Shënime</span></button>
+          <button type="button" class="glass-tile glass-tile--currency" data-glass-route="currency"><span class="glass-tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15m-4-4 4 4-4 4m5 4H5m4-4-4 4 4 4"/></svg></span><span class="glass-tile-label">Këmbim</span></button>
+          <button type="button" class="glass-tile glass-tile--settings" data-glass-route="settings"><span class="glass-tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 6.4h15.6M4.2 12h15.6M4.2 17.6h15.6"/><circle cx="9" cy="6.4" r="2" fill="var(--glass-icon-bg)"/><circle cx="15.3" cy="12" r="2" fill="var(--glass-icon-bg)"/><circle cx="9.8" cy="17.6" r="2" fill="var(--glass-icon-bg)"/></svg></span><span class="glass-tile-label">Cilësime</span></button>
         </nav>
       </section>
       <section id="settingsView" class="glass-settings hidden">
@@ -371,6 +373,33 @@ img{display:block;max-width:100%}
           <button type="button" id="glassInstall"><span>Instalo aplikacionin</span><span aria-hidden="true">›</span></button>
         </div>
         <div class="glass-settings-block"><button type="button" id="glassLogout" class="glass-signout"><span>Dil nga llogaria</span></button></div>
+      </section>
+      <section id="notesView" class="glass-extras hidden" aria-label="Shënimet e mia">
+        <p class="glass-section-caption">Shënime të shpejta, vetëm për ty.</p>
+        <button id="glassNoteNew" type="button" class="glass-inline-action">+ Shënim i ri</button>
+        <form id="glassNoteForm" class="glass-inner-card glass-note-form hidden">
+          <label>Titulli (opsional)<input id="glassNoteTitle" type="text" maxlength="100" autocomplete="off" placeholder="P.sh. Ide për takimin"></label>
+          <label>Shënimi<textarea id="glassNoteBody" rows="5" maxlength="4000" required placeholder="Shkruaj këtu…"></textarea></label>
+          <div class="glass-note-actions"><button type="button" id="glassNoteCancel">Anulo</button><button type="submit" id="glassNoteSave">Ruaj</button></div>
+        </form>
+        <p id="glassNotesStatus" class="glass-section-caption" role="status" aria-live="polite"></p>
+        <div id="glassNotesList" class="glass-notes-list"></div>
+      </section>
+      <section id="currencyView" class="glass-extras hidden" aria-label="Kursi i këmbimit">
+        <div class="glass-inner-card glass-fx-card">
+          <header class="glass-fx-heading"><div><span class="glass-kicker">Kursi i këmbimit</span><h2>Valuta në lekë</h2></div><span class="glass-fx-symbol" aria-hidden="true">↔</span></header>
+          <p class="glass-section-caption">Hap kursin e blerjes dhe të shitjes te burimi, ose bëj një llogari të shpejtë me një kurs që fut vetë.</p>
+          <a class="glass-fx-source-link" href="https://iliria98.com/" target="_blank" rel="noopener noreferrer"><span>Hap kurset e Iliria ’98</span><span aria-hidden="true">↗</span></a>
+          <details id="glassFxConverter" class="glass-item-details"><summary>Llogarit me kursin tënd</summary>
+            <div class="glass-fx-converter"><label>Shuma<input id="glassFxAmount" inputmode="decimal" placeholder="0,00" maxlength="14" autocomplete="off"></label>
+              <label>Valuta<select id="glassFxCode"><option>EUR</option><option>USD</option><option>CHF</option><option>GBP</option><option>CAD</option><option>AUD</option></select></label>
+              <label>Kursi në ALL për 1 njësi<input id="glassFxRate" inputmode="decimal" placeholder="P.sh. 90,00" maxlength="14" autocomplete="off"></label>
+              <label>Drejtimi<select id="glassFxSide"><option value="buy">Valutë → lekë</option><option value="sell">Lekë → valutë</option></select></label>
+            </div><output id="glassFxResult" aria-live="polite">—</output>
+            <p id="glassFxHint" class="glass-section-caption">Kur shet valutë, përdor kursin «Blerje» të sportelit.</p>
+          </details>
+          <p class="glass-section-caption glass-fx-note">Rezultati është orientues. Kursi në sportel mund të ndryshojë sipas pikës.</p>
+        </div>
       </section>
       <section id="dashboardView">
         <div class="cards" id="kpiCards"></div>
@@ -450,7 +479,7 @@ img{display:block;max-width:100%}
         <div class="toolbar" style="margin-bottom:14px">
           <div>
             <div class="label">Menaxhimi</div>
-            <div style="font-weight:800;margin-top:4px">Follow-up</div>
+            <div class="glass-inner-heading" style="font-weight:800;margin-top:4px">Ndjekjet e klientëve</div>
           </div>
           <select id="followupSort" class="select" style="max-width:240px" onchange="renderFollowups()">
             <option value="date_asc">Rendit: Data më e afërt</option>
@@ -1018,6 +1047,7 @@ async function logout(){
 }
 function showLogin(){
   window.cmsGlassReset?.();
+  window.cmsGlassExtrasReset?.();
   document.getElementById('appScreen').classList.add('hidden');
   document.getElementById('loginScreen').classList.remove('hidden');
 }
@@ -1106,15 +1136,21 @@ async function agendaLoad(){
       const rows=data.filter(e=>e.event_date===date);
       if(!rows.length)day.append(agendaNode('p','small','Asnjë aktivitet.'));
       for(const row of rows){
-        const box=agendaNode('article','agenda-event');
+        const box=agendaNode('article','agenda-event glass-inner-card '+(row.kind==='task'?'glass-task-card':'glass-event-card'));
         box.append(agendaNode('div','agenda-time',row.start_time.slice(0,5)+(row.end_time?'–'+row.end_time.slice(0,5):'')));
-        const details=agendaNode('div');details.append(agendaNode('h4',null,row.title));
+        const details=agendaNode('div','glass-item-main');details.append(agendaNode('h4','glass-item-title',row.title));
         if(row.kind==='task'){
           const assigned=row.created_by!==row.owner_id;
-          details.append(agendaNode('span','agenda-task'+(row.completed_at?' agenda-task-done':''),(row.completed_at?'E kryer':'Detyrë në pritje')+(assigned?' · E caktuar':'') ));
+          details.append(agendaNode('span','agenda-task'+(row.completed_at?' agenda-task-done':''),(row.completed_at?'E kryer':assigned?'Detyrë e caktuar':'Në pritje') ));
         }
-        if(row.location)details.append(agendaNode('p','small',row.location));
-        if(row.notes)details.append(agendaNode('p',null,row.notes));
+        if(row.kind!=='task')details.append(agendaNode('span','glass-item-tag','Aktivitet'));
+        if(row.location||row.notes){
+          const more=agendaNode('details','glass-item-details');
+          more.append(agendaNode('summary',null,'Detajet'));
+          if(row.location)more.append(agendaNode('p',null,row.location));
+          if(row.notes)more.append(agendaNode('p',null,row.notes));
+          details.append(more);
+        }
         box.append(details);
         const controls=agendaNode('div','agenda-actions');
         if(row.kind==='task'&&row.owner_id===actor){
@@ -1212,7 +1248,7 @@ ag('agendaForm').addEventListener('submit',agendaSave);
 function setView(view, btn){
   if(view==='team'&&!isAdmin())return;
   currentView = view;
-  ['home','settings','dashboard','contacts','pipeline','followups','agenda','team'].forEach(v => {
+  ['home','settings','notes','currency','dashboard','contacts','pipeline','followups','agenda','team'].forEach(v => {
     document.getElementById(v+'View').classList.toggle('hidden', v !== view);
   });
   document.querySelectorAll('.menu button').forEach(b => b.classList.remove('active'));
@@ -1223,6 +1259,7 @@ function setView(view, btn){
   if(view === 'team') renderTeam();
   if(view === 'agenda') agendaOpen();
   window.cmsGlassReflect?.(view);
+  window.cmsGlassExtrasView?.(view);
 }
 function initApp(){
   showApp();
@@ -1398,19 +1435,27 @@ function renderFollowups(){
     const c = contacts.find(x=>x.id===f.contactId);
     const owner = c ? userById(c.ownerId) : null;
     const canEdit = isAdmin() || c?.ownerId === currentUser?.id;
-    return `<div class="list-item">
-      <div>
-        <div style="font-weight:800">${escapeHtml(c?.name || '-')}</div>
-        <div class="small">${escapeHtml(f.dueDate || '-')} · ${escapeHtml(f.note || 'Pa shënim')}</div>
-        <div class="small">Statusi: ${followupLabel(f.effectiveStatus)}</div>
-        ${f.resultNote ? `<div class="small">Rezultati: ${escapeHtml(f.resultNote)}</div>` : ''}
-        ${canSeeTeamWork() ? `<div class="small">Agjenti: ${escapeHtml(owner ? owner.name : '-')}</div>` : ''}
+    const date=f.dueDate&&/^\d{4}-\d{2}-\d{2}$/.test(f.dueDate)
+      ? new Intl.DateTimeFormat('sq-AL',{day:'numeric',month:'short',timeZone:'Europe/Tirane'}).format(new Date(f.dueDate+'T12:00:00Z'))
+      : 'Pa datë';
+    const noteBlock=f.note||f.resultNote
+      ? `<details class="glass-item-details"><summary>Shënimet</summary>${f.note?`<p>${escapeHtml(f.note)}</p>`:''}${f.resultNote?`<p><strong>Rezultati:</strong> ${escapeHtml(f.resultNote)}</p>`:''}</details>`:'';
+    const actions=canEdit
+      ? (f.effectiveStatus!=='e_kryer'
+        ? `<button class="btn" onclick="markFollowupCompleted('${f.id}')">Shëno të kryer</button>`
+        : `<button class="btn" onclick="markFollowupPending('${f.id}')">Rihap</button>`)
+      :'';
+    return `<article class="list-item glass-inner-card glass-follow-card">
+      <div class="glass-item-main">
+        <div class="glass-item-meta">${escapeHtml(date)}${canSeeTeamWork()&&owner?` · ${escapeHtml(owner.name)}`:''}</div>
+        <h3 class="glass-item-title">${escapeHtml(c?.name||'-')}</h3>
+        ${noteBlock}
       </div>
-      <div style="display:grid;gap:8px;justify-items:end">
+      <div class="glass-follow-side">
         <span class="badge ${followupBadgeClass(f.effectiveStatus)}">${followupLabel(f.effectiveStatus)}</span>
-        ${canEdit ? `<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">${f.effectiveStatus !== 'e_kryer' ? `<button class="btn" onclick="markFollowupCompleted('${f.id}')">Shëno të kryer</button>` : `<button class="btn" onclick="markFollowupPending('${f.id}')">Ktheje në pritje</button>`}</div>` : ''}
+        ${actions}
       </div>
-    </div>`;
+    </article>`;
   }).join('') : '<div class="empty">S’ka ndjekje.</div>';
 }
 function buildTeamHead(){
@@ -2084,6 +2129,7 @@ if(cmsRecovery){cmsPanel('cmsNewPasswordForm');}
 else {cmsSessionBoot=true;bootstrapSession().finally(()=>{cmsSessionBoot=false;});}
 </script>
 
+<script src="/mobile-extras.js" defer></script>
 <script src="/mobile-home.js" defer></script>
 <script src="/pwa.js" defer></script>
 </body>
