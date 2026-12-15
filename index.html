@@ -277,6 +277,7 @@ img{display:block;max-width:100%}
 </head>
 <body>
 
+<p id="cmsPushStatus" class="small hidden" role="status" aria-live="polite"></p>
 <dialog id="cmsInstallDialog" aria-labelledby="cmsInstallHeading"><h2 id="cmsInstallHeading">Instalo EXTRA CMS</h2><p id="cmsInstallInstructions"></p><form method="dialog"><button class="btn primary">Mbyll</button></form></dialog>
 <div id="loginScreen" class="login-wrap">
   <div class="login-card">
@@ -320,6 +321,7 @@ img{display:block;max-width:100%}
       <button class="btn primary" onclick="openContactModal()">+ Klient</button>
       <button id="adminOnlyUserBtn" class="btn secondary hidden" onclick="openUserModal()">+ Agjent</button>
       <button class="btn" onclick="exportCSV()">Eksporto CSV</button>
+      <button id="cmsPushToggle" class="btn hidden" type="button" aria-pressed="false">Aktivizo njoftimet</button>
       <button id="cmsInstallApp" class="btn hidden" type="button">Instalo app-in</button>
       <button class="btn danger" onclick="logout()">Dil</button>
     </div>
@@ -563,6 +565,7 @@ img{display:block;max-width:100%}
         <div class="field-label">Data e ndjekjes</div>
         <input id="c_followup" class="input" type="date">
       </div>
+      <label class="field-group"><span class="field-label">Ora e kujtesës (Tiranë)</span><input id="c_push_remind" class="input" type="time"></label>
       <div class="field-group">
         <div class="field-label">Agjenti përgjegjës</div>
         <select id="c_owner" class="select"></select>
@@ -838,6 +841,7 @@ function mapFollowup(row){
     contactId: String(row.contact_id),
     userId: row.user_id,
     dueDate: row.due_date || '',
+    reminderTime: row.push_remind_local?.slice(0,5) || '',
     note: row.note || '',
     status: row.status || (row.completed ? 'e_kryer' : 'në_pritje'),
     completed: !!row.completed,
@@ -957,6 +961,7 @@ async function login(){
   finally{cmsSessionBoot=false;cmsFormBusy(form,false);}
 }
 async function logout(){
+  if(window.cmsRemovePushDevice)await window.cmsRemovePushDevice();
   await sb.auth.signOut();
   currentUser = null;
   currentProfile = null;
@@ -1187,6 +1192,7 @@ function initApp(){
   ownerSelect.innerHTML = getUsers().filter(u=>u.active!==false).map(u => `<option value="${u.id}">${escapeHtml(u.name)}${u.role==='admin' ? ' (Admin)' : ''}</option>`).join('');
   renderAll();
   if(window.cmsApplyRoute)window.cmsApplyRoute();
+  if(window.cmsRefreshPush)window.cmsRefreshPush();
   buildTeamHead();
   enableTableResize(document.getElementById('contactsTable'));
   enableTableResize(document.getElementById('teamTable'));
@@ -1406,6 +1412,7 @@ function openContactModal(id=null){
   document.getElementById('c_owner').value = c?.ownerId || currentUser.id;
   document.getElementById('c_owner').disabled = !isAdmin();
   const latestFollow = c ? contactLatestFollowup(c.id) : null;
+  document.getElementById('c_push_remind').value = latestFollow?.reminderTime || '';
   document.getElementById('c_followupStatus').value = latestFollow ? (latestFollow.status || 'në_pritje') : 'në_pritje';
   document.getElementById('newComment').value = '';
   document.getElementById('deleteContactBtn').classList.toggle('hidden', !id);
@@ -1469,6 +1476,8 @@ function closeContactModal(){
   customFieldDraft = [];
 }
 async function saveContact(){
+  const reminderTime=document.getElementById('c_push_remind').value;
+  if(reminderTime&&!document.getElementById('c_followup').value){alert('Zgjidh datën e ndjekjes para orës së kujtesës.');return;}
   const name = document.getElementById('c_name').value.trim();
   if(!name){ alert('Emri është i detyrueshëm.'); return; }
   const ownerId = isAdmin() ? document.getElementById('c_owner').value : currentUser.id;
@@ -1524,6 +1533,7 @@ async function saveContact(){
       contact_id:Number(mapped.id),
       user_id:mapped.ownerId,
       due_date: dueDate || today(),
+      push_remind_local: reminderTime || null,
       note: followupNote || null,
       status: followupStatus,
       completed: followupStatus === 'e_kryer',
@@ -1542,6 +1552,7 @@ async function saveContact(){
       fuRes = await sb.from('followups').insert(fuPayload).select().single();
       if(!fuRes.error && fuRes.data) followups.unshift(mapFollowup(fuRes.data));
     }
+    if(fuRes.error){alert('Kontakti u ruajt, por ndjekja dhe kujtesa nuk u ruajtën.');}
   }
 
   closeContactModal();
@@ -1980,5 +1991,6 @@ else {cmsSessionBoot=true;bootstrapSession().finally(()=>{cmsSessionBoot=false;}
 </script>
 
 <script src="/pwa.js" defer></script>
+<script src="/push-client.js" defer></script>
 </body>
 </html>
