@@ -34,8 +34,10 @@ Deno.serve(async req=>{
   if(error)return json({error:"Queue unavailable"},503);
   for(const job of jobs||[]){
     const {data:owner}=await sb.from("profiles").select("is_active").eq("id",job.owner_id).maybeSingle();
-    const {data:current}=await sb.from("cms_push_queue").select("state,expires_at").eq("id",job.job_id).eq("picked_at",job.picked_at).maybeSingle();
-    if(!current||current.state!=="working")continue;
+    const currentJob=()=>sb.from("cms_push_queue").select("state,expires_at,sent_device_ids")
+      .eq("id",job.job_id).eq("owner_id",job.owner_id).eq("picked_at",job.picked_at).eq("state","working").maybeSingle();
+    let {data:current}=await currentJob();
+    if(!current)continue;
     let state="sent";
     if(!owner?.is_active||new Date(current.expires_at).getTime()<=Date.now())state="discarded";
     else {
@@ -43,20 +45,38 @@ Deno.serve(async req=>{
       if(listError)state="queued";
       else if(!devices?.length)state="discarded";
       else {
-        let successes=0,failed=0;
-        for(const device of devices){
+        let failed=false;
+        for(const candidate of devices){
+          ({data:current}=await currentJob());
+          if(!current)break;
+          const remaining=Math.floor((new Date(current.expires_at).getTime()-Date.now())/1000);
+          if(remaining<1)break;
+          const delivered:string[]=current.sent_device_ids;
+          if(delivered.includes(candidate.id))continue;
+          const {data:device,error:deviceError}=await sb.from("cms_push_devices").select("id,endpoint,p256dh,auth_key")
+            .eq("id",candidate.id).eq("owner_id",job.owner_id).maybeSingle();
+          if(deviceError){failed=true;continue;}
+          if(!device)continue;
           if(!validEndpoint(device.endpoint)){await sb.from("cms_push_devices").delete().eq("id",device.id);continue;}
           try{
             await webpush.sendNotification({endpoint:device.endpoint,keys:{p256dh:device.p256dh,auth:device.auth_key}},
-              JSON.stringify({kind:job.kind,id:String(job.job_id)}),{TTL:MAX_TTL,timeout:3500,urgency:"normal",topic:"extra-"+String(job.job_id)});
-            successes++;
+              JSON.stringify({kind:job.kind,id:String(job.job_id)}),{TTL:Math.min(MAX_TTL,remaining),timeout:3500,urgency:"normal",topic:"extra-"+String(job.job_id)});
+            const {error:saveError}=await sb.from("cms_push_queue").update({sent_device_ids:[...delivered,device.id]})
+              .eq("id",job.job_id).eq("owner_id",job.owner_id).eq("picked_at",job.picked_at).eq("state","working");
+            if(saveError){failed=true;break;}
           }catch(err){
             const status=(err as {statusCode?:number}).statusCode;
             if(status===404||status===410)await sb.from("cms_push_devices").delete().eq("id",device.id);
-            else failed++;
+            else failed=true;
           }
         }
-        state=successes?"sent":failed?"queued":"discarded";
+        if(!current)continue;
+        state=failed?"queued":current.sent_device_ids.length?"sent":"discarded";
+        if(!failed&&state==="discarded"){
+          // A success on the last device may have updated the row after the last read.
+          const latest=await currentJob();
+          if(latest.data?.sent_device_ids.length)state="sent";
+        }
       }
     }
     await sb.from("cms_push_queue").update({state}).eq("id",job.job_id).eq("picked_at",job.picked_at).eq("state","working");
