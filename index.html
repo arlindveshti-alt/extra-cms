@@ -193,6 +193,27 @@ img{display:block;max-width:100%}
 @media (max-width:1200px){.pipeline-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){.pipeline-kpis{grid-template-columns:1fr}.pipeline-col{min-width:260px;max-width:260px}}
 
+
+/* Agenda */
+.agenda-heading,.agenda-controls,.agenda-actions{display:flex;flex-wrap:wrap;align-items:end;gap:10px}
+.agenda-heading{justify-content:space-between;margin-bottom:16px;align-items:center}
+.agenda-heading h2{margin:0 0 4px}
+.agenda-heading p,.agenda-day h3,.agenda-event p{margin:0}
+.agenda-controls label,.agenda-fields label{display:grid;gap:4px;font-size:.83rem;font-weight:600}
+.agenda-controls .input,.agenda-controls .select{width:auto;max-width:100%}
+#agendaStatus{margin:14px 0}
+#agendaForm{padding:16px;margin-top:16px;border:1px solid #e2e8f0;border-radius:12px}
+#agendaForm h3{margin:0 0 12px}
+.agenda-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.agenda-wide{grid-column:1/-1}
+.agenda-error{color:#b91c1c;margin:8px 0;min-height:1em}
+.agenda-day{margin:0 0 14px;padding:12px;border:1px solid #e2e8f0;border-radius:12px}
+.agenda-day h3{font-size:.95rem;margin-bottom:8px}
+.agenda-event{border-top:1px solid #e2e8f0;padding:10px 0;display:grid;grid-template-columns:118px 1fr auto;gap:8px;align-items:start}
+.agenda-event h4{margin:0 0 4px;overflow-wrap:anywhere}
+.agenda-event p{white-space:pre-wrap;overflow-wrap:anywhere}
+.agenda-time{font-variant-numeric:tabular-nums;font-weight:700}
+@media(max-width:650px){.agenda-fields{grid-template-columns:1fr}.agenda-event{grid-template-columns:1fr}.agenda-controls label{flex:1 1 115px}.agenda-controls .input,.agenda-controls .select{width:100%}}
 </style>
 </head>
 <body>
@@ -246,6 +267,7 @@ img{display:block;max-width:100%}
         <button class="active" onclick="setView('dashboard', this)">Dashboard</button>
         <button onclick="setView('contacts', this)">Kontaktet</button>
         <button onclick="setView('followups', this)">Ndjekjet</button>
+        <button onclick="setView('agenda', this)">Agjenda</button>
         <button id="adminOnlyTeamBtn" class="hidden" onclick="setView('team', this)">Agjentët</button>
       </div>
     </aside>
@@ -338,6 +360,36 @@ img{display:block;max-width:100%}
           </select>
         </div>
         <div id="followupsList" class="list"></div>
+      </section>
+
+      <section id="agendaView" class="hidden panel card">
+        <div class="agenda-heading">
+          <div><h2>Agjenda</h2><p id="agendaAccess" class="small"></p></div>
+          <button id="agendaAdd" type="button" class="btn primary hidden">+ Aktivitet i ri</button>
+        </div>
+        <div class="agenda-controls">
+          <button id="agendaPrev" type="button" class="btn" aria-label="Periudha e mëparshme">‹</button>
+          <button id="agendaToday" type="button" class="btn">Sot</button>
+          <button id="agendaNext" type="button" class="btn" aria-label="Periudha tjetër">›</button>
+          <label>Data <input id="agendaDay" class="input" type="date" required></label>
+          <label>Pamja <select id="agendaMode" class="select"><option value="day">Dita</option><option value="week">Java</option></select></label>
+          <label id="agendaOwnerLabel" class="hidden">Agjenti <select id="agendaOwner" class="select"></select></label>
+        </div>
+        <form id="agendaForm" class="hidden">
+          <h3 id="agendaFormTitle">Aktivitet i ri</h3>
+          <div class="agenda-fields">
+            <label class="agenda-wide">Titulli <input id="agendaTitle" class="input" maxlength="140" required></label>
+            <label>Data <input id="agendaDate" class="input" type="date" required></label>
+            <label>Ora e nisjes <input id="agendaStart" class="input" type="time" required></label>
+            <label>Ora e mbarimit (opsionale) <input id="agendaEnd" class="input" type="time"></label>
+            <label>Vendndodhja (opsionale) <input id="agendaPlace" class="input" maxlength="200"></label>
+            <label class="agenda-wide">Shënime dhe detaje <textarea id="agendaNotes" class="input" rows="4" maxlength="3000"></textarea></label>
+          </div>
+          <p id="agendaFormError" class="agenda-error" role="alert"></p>
+          <div class="agenda-controls"><button id="agendaSave" class="btn primary" type="submit">Ruaj aktivitetin</button><button id="agendaCancel" class="btn" type="button">Anulo</button></div>
+        </form>
+        <p id="agendaStatus" class="small" role="status" aria-live="polite"></p>
+        <div id="agendaEntries"></div>
       </section>
 
       <section id="teamView" class="hidden panel card">
@@ -809,6 +861,8 @@ async function logout(){
   currentProfile = null;
   users = [];
   contacts = [];
+  agendaReset();
+  setView('dashboard', document.querySelector('.menu button'));
   showLogin();
 }
 function showLogin(){
@@ -831,9 +885,140 @@ function getCustomColumns(data = visibleContacts()) {
   }));
   return cols;
 }
+
+const agenda = {editing:null,seq:0,session:null,saving:false};
+const ag = id => document.getElementById(id);
+const agendaLocal = new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Tirane',year:'numeric',month:'2-digit',day:'2-digit'});
+const agendaLabel = new Intl.DateTimeFormat('sq-AL',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'});
+function agendaTodayISO(){
+  const p=Object.fromEntries(agendaLocal.formatToParts(new Date()).map(x=>[x.type,x.value]));
+  return p.year+'-'+p.month+'-'+p.day;
+}
+function agendaShift(date,days){
+  const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10);
+}
+function agendaDates(){
+  const d=ag('agendaDay').value||agendaTodayISO();
+  if(ag('agendaMode').value==='day')return [d];
+  const weekday=new Date(d+'T12:00:00Z').getUTCDay();
+  const start=agendaShift(d,-((weekday+6)%7));
+  return Array.from({length:7},(_,i)=>agendaShift(start,i));
+}
+function agendaNode(tag,cls,txt){
+  const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el;
+}
+function agendaReset(){
+  agenda.seq++;agenda.session=null;agenda.editing=null;
+  ag('agendaEntries').replaceChildren();ag('agendaStatus').textContent='';
+  ag('agendaForm').reset();ag('agendaForm').classList.add('hidden');
+  ag('agendaOwner').replaceChildren();ag('agendaMode').value='day';ag('agendaDay').value='';
+}
+function agendaOpen(){
+  if(!currentUser)return;
+  if(agenda.session!==currentUser.id){agendaReset();agenda.session=currentUser.id;}
+  if(!ag('agendaDay').value)ag('agendaDay').value=agendaTodayISO();
+  const admin=isAdmin();
+  ag('agendaAdd').classList.toggle('hidden',admin);
+  ag('agendaOwnerLabel').classList.toggle('hidden',!admin);
+  ag('agendaAccess').textContent=admin?'Pamje private për administratorin. Zgjidh një agjent.':'Ora lokale e Tiranës. Vetëm ti dhe administratori mund ta shihni.';
+  const select=ag('agendaOwner');
+  if(admin){
+    const previous=select.value;
+    select.replaceChildren(new Option('Zgjidh një agjent',''));
+    getUsers().filter(u=>u.role==='agent').forEach(u=>select.add(new Option((u.name||u.email)+(u.active===false?' (joaktiv)':''),u.id)));
+    if([...select.options].some(x=>x.value===previous))select.value=previous;
+  }
+  return agendaLoad();
+}
+async function agendaLoad(){
+  const actor=currentUser?.id;
+  const seq=++agenda.seq;const dates=agendaDates();const admin=isAdmin();
+  const owner=admin?ag('agendaOwner').value:actor;
+  const status=ag('agendaStatus');const list=ag('agendaEntries');
+  list.replaceChildren();
+  if(!actor)return;
+  if(!owner){status.textContent=ag('agendaOwner').options.length>1?'Zgjidh një agjent për të parë agjendën.':'Nuk ka ende agjentë të regjistruar.';return;}
+  status.textContent='Po ngarkohet agjenda…';
+  try{
+    const {data,error}=await sb.from('agenda_events').select('id,event_date,start_time,end_time,title,location,notes').eq('owner_id',owner)
+      .gte('event_date',dates[0]).lte('event_date',dates[dates.length-1]).order('event_date').order('start_time').order('id');
+    if(seq!==agenda.seq||actor!==currentUser?.id)return;
+    if(error)throw error;
+    status.textContent=(data.length===0?'Nuk ka aktivitete për këtë periudhë.':data.length+' aktivitete')+' · Ora e Tiranës';
+    for(const date of dates){
+      const day=agendaNode('section','agenda-day');
+      day.append(agendaNode('h3',null,agendaLabel.format(new Date(date+'T12:00:00Z'))));
+      const rows=data.filter(e=>e.event_date===date);
+      if(!rows.length)day.append(agendaNode('p','small','Asnjë aktivitet.'));
+      for(const row of rows){
+        const box=agendaNode('article','agenda-event');
+        box.append(agendaNode('div','agenda-time',row.start_time.slice(0,5)+(row.end_time?'–'+row.end_time.slice(0,5):'')));
+        const details=agendaNode('div');details.append(agendaNode('h4',null,row.title));
+        if(row.location)details.append(agendaNode('p','small',row.location));
+        if(row.notes)details.append(agendaNode('p',null,row.notes));
+        box.append(details);
+        if(!admin){
+          const controls=agendaNode('div','agenda-actions');
+          const edit=agendaNode('button','btn','Ndrysho');edit.type='button';edit.onclick=()=>agendaEdit(row);
+          const remove=agendaNode('button','btn','Fshi');remove.type='button';remove.onclick=()=>agendaDelete(row);
+          controls.append(edit,remove);box.append(controls);
+        }
+        day.append(box);
+      }
+      list.append(day);
+    }
+  }catch(e){if(seq===agenda.seq&&actor===currentUser?.id)status.textContent='Agjenda nuk u ngarkua. Rifresko faqen dhe provo përsëri.';}
+}
+function agendaEdit(row){
+  if(!currentUser||isAdmin()||agenda.saving)return;
+  agenda.editing=row?.id??null;
+  ag('agendaForm').reset();ag('agendaForm').classList.remove('hidden');
+  ag('agendaFormError').textContent='';ag('agendaFormTitle').textContent=row?'Ndrysho aktivitetin':'Aktivitet i ri';
+  ag('agendaTitle').value=row?.title||'';ag('agendaDate').value=row?.event_date||ag('agendaDay').value;
+  ag('agendaStart').value=row?.start_time?.slice(0,5)||'';ag('agendaEnd').value=row?.end_time?.slice(0,5)||'';
+  ag('agendaPlace').value=row?.location||'';ag('agendaNotes').value=row?.notes||'';
+  ag('agendaTitle').focus();
+}
+function agendaClose(){
+  ag('agendaForm').reset();ag('agendaForm').classList.add('hidden');agenda.editing=null;
+}
+async function agendaSave(event){
+  event.preventDefault();if(!currentUser||isAdmin()||agenda.saving)return;
+  const owner=currentUser.id;const start=ag('agendaStart').value;const end=ag('agendaEnd').value;
+  const title=ag('agendaTitle').value.trim();const date=ag('agendaDate').value;
+  if(!title||!date||!start||(end&&end<=start)){
+    ag('agendaFormError').textContent='Plotëso titullin, datën dhe orën; ora e mbarimit duhet të jetë pas nisjes.';return;
+  }
+  const payload={owner_id:owner,title,event_date:date,start_time:start,end_time:end||null,location:ag('agendaPlace').value.trim()||null,notes:ag('agendaNotes').value.trim()||null};
+  agenda.saving=true;ag('agendaSave').disabled=true;ag('agendaFormError').textContent='';
+  try{
+    const base=sb.from('agenda_events');
+    const request=agenda.editing?base.update(payload).eq('id',agenda.editing).eq('owner_id',owner):base.insert(payload);
+    const {error}=await request.select('id').single();if(error)throw error;
+    if(owner===currentUser?.id){agendaClose();ag('agendaDay').value=date;await agendaLoad();}
+  }catch(e){if(owner===currentUser?.id)ag('agendaFormError').textContent='Aktiviteti nuk u ruajt. Provo përsëri.';}
+  finally{agenda.saving=false;ag('agendaSave').disabled=false;}
+}
+async function agendaDelete(row){
+  if(!currentUser||isAdmin()||!confirm('Ta fshij këtë aktivitet nga agjenda?'))return;
+  const owner=currentUser.id;
+  const {error}=await sb.from('agenda_events').delete().eq('id',row.id).eq('owner_id',owner);
+  if(owner!==currentUser?.id)return;
+  if(error){ag('agendaStatus').textContent='Aktiviteti nuk u fshi.';return;}
+  if(agenda.editing===row.id)agendaClose();
+  await agendaLoad();
+}
+for(const id of ['agendaDay','agendaMode','agendaOwner'])ag(id).addEventListener('change',agendaLoad);
+ag('agendaToday').onclick=()=>{ag('agendaDay').value=agendaTodayISO();agendaLoad();};
+const agendaMove=direction=>{ag('agendaDay').value=agendaShift(ag('agendaDay').value||agendaTodayISO(),direction*(ag('agendaMode').value==='week'?7:1));agendaLoad();};
+ag('agendaPrev').onclick=()=>agendaMove(-1);ag('agendaNext').onclick=()=>agendaMove(1);
+ag('agendaAdd').onclick=()=>agendaEdit();
+ag('agendaCancel').onclick=()=>{if(!agenda.saving)agendaClose();};
+ag('agendaForm').addEventListener('submit',agendaSave);
+
 function setView(view, btn){
   currentView = view;
-  ['dashboard','contacts','pipeline','followups','team'].forEach(v => {
+  ['dashboard','contacts','pipeline','followups','agenda','team'].forEach(v => {
     document.getElementById(v+'View').classList.toggle('hidden', v !== view);
   });
   document.querySelectorAll('.menu button').forEach(b => b.classList.remove('active'));
@@ -842,6 +1027,7 @@ function setView(view, btn){
   if(view === 'pipeline') renderPipeline();
   if(view === 'followups') renderFollowups();
   if(view === 'team') renderTeam();
+  if(view === 'agenda') agendaOpen();
 }
 function initApp(){
   showApp();
