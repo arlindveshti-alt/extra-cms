@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#f7f8fb" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="apple-touch-icon" href="/icons/extra-192.png" />
 <title>EXTRA CMS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -268,10 +271,13 @@ img{display:block;max-width:100%}
   .pipeline-wrap{display:grid;grid-template-columns:minmax(0,1fr);overflow:visible}.pipeline-col{min-width:0;max-width:none}
   .login-wrap{padding:12px;min-height:100dvh}.login-card{padding:16px}
 }
+#cmsInstallDialog{width:min(420px,calc(100% - 20px));border:1px solid var(--line);border-radius:13px;padding:16px;color:var(--text)}
+#cmsInstallDialog::backdrop{background:#23304655}#cmsInstallDialog h2{margin:0 0 8px;font-size:18px}#cmsInstallDialog p{margin:0 0 12px}
 </style>
 </head>
 <body>
 
+<dialog id="cmsInstallDialog" aria-labelledby="cmsInstallHeading"><h2 id="cmsInstallHeading">Instalo EXTRA CMS</h2><p id="cmsInstallInstructions"></p><form method="dialog"><button class="btn primary">Mbyll</button></form></dialog>
 <div id="loginScreen" class="login-wrap">
   <div class="login-card">
     <div class="login-brand">
@@ -314,6 +320,7 @@ img{display:block;max-width:100%}
       <button class="btn primary" onclick="openContactModal()">+ Klient</button>
       <button id="adminOnlyUserBtn" class="btn secondary hidden" onclick="openUserModal()">+ Agjent</button>
       <button class="btn" onclick="exportCSV()">Eksporto CSV</button>
+      <button id="cmsInstallApp" class="btn hidden" type="button">Instalo app-in</button>
       <button class="btn danger" onclick="logout()">Dil</button>
     </div>
   </div>
@@ -1179,6 +1186,7 @@ function initApp(){
   const ownerSelect = document.getElementById('c_owner');
   ownerSelect.innerHTML = getUsers().filter(u=>u.active!==false).map(u => `<option value="${u.id}">${escapeHtml(u.name)}${u.role==='admin' ? ' (Admin)' : ''}</option>`).join('');
   renderAll();
+  if(window.cmsApplyRoute)window.cmsApplyRoute();
   buildTeamHead();
   enableTableResize(document.getElementById('contactsTable'));
   enableTableResize(document.getElementById('teamTable'));
@@ -1971,5 +1979,6 @@ if(cmsRecovery){cmsPanel('cmsNewPasswordForm');}
 else {cmsSessionBoot=true;bootstrapSession().finally(()=>{cmsSessionBoot=false;});}
 </script>
 
+<script src="/pwa.js" defer></script>
 </body>
 </html>
