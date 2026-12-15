@@ -6,14 +6,15 @@ const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const {window:w}=new JSDOM(read('index.html'),{runScripts:'outside-only',url:'https://extra-cms.vercel.app/'});
 const $=id=>w.document.getElementById(id);
 const wait=()=>new Promise(r=>setTimeout(r,30));
-const providers={};let allowed=false,confirm=true;
+const providers={};let allowed=false,confirm=true,gh="off";
 const requests=[];
 Object.defineProperty(w.crypto,'subtle',{value:crypto.subtle});
 w.TextEncoder=TextEncoder;
 w.currentUser={id:'owner'};
 w.SUPABASE_URL='https://fixture.supabase.co';
 w.confirm=()=>confirm;
-w.sb={rpc:async(name,p)=>{
+w.fetch=async (url)=>{const a=new URL(url).pathname.split('/').pop(); if(a==='disconnect')gh='off'; return {ok:true,json:async()=>({available:true,health:gh})};};
+w.sb={auth:{getSession:async()=>({data:{session:{access_token:'fixture'}}})},rpc:async(name,p)=>{
  assert.equal(name,'cms_calendar_settings');requests.push(p);
  if(!allowed)return {data:{enabled:false}};
  if(p.p_action==='enable')providers[p.p_provider]=true;
@@ -34,13 +35,13 @@ assert.match($('cmsCalendarLink').value,/fixture\.supabase\.co\/functions\/v1\/c
 const apple=$('cmsCalendarLink').value;
 assert(!JSON.stringify(requests).includes(new URL(apple).searchParams.get('key')));
 assert(!$('cmsCalendarAppleOpen').classList.contains('hidden'));
-$('cmsCalendarGoogle').click();await wait();
-assert.notEqual($('cmsCalendarLink').value,apple);
-assert($('cmsCalendarAppleOpen').classList.contains('hidden'));
+assert.equal($('cmsCalendarGoogle').textContent,'Lidhe me Google');
+assert.equal($('cmsCalendarGoogle').disabled,false);
+w.confirm=()=>confirm;
 $('cmsCalendar').close();await wait();assert.equal($('cmsCalendarLink').value,'');
 $('cmsCalendarDesktop').click();confirm=false;
-$('cmsCalendarApple').click();assert.equal(requests.filter(r=>r.p_action==='enable').length,2);
-confirm=true;$('cmsCalendarAppleStop').click();await wait();assert.deepEqual(providers,{google:true});
+$('cmsCalendarApple').click();assert.equal(requests.filter(r=>r.p_action==='enable').length,1);
+confirm=true;$('cmsCalendarAppleStop').click();await wait();assert.deepEqual(providers,{});
 w.currentUser=null;$('appScreen').classList.add('hidden');await wait();
 assert(!$('cmsCalendar').open);assert($('cmsCalendarDesktop').classList.contains('hidden'));
 w.close();
