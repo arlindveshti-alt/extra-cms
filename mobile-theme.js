@@ -3,7 +3,8 @@
   const key='extra-cms-ui-theme-v1';
   const system=matchMedia('(prefers-color-scheme: dark)');
   const allowed=new Set(['light','dark','system']);
-  let preference='system';
+  const defaultPreference='dark';
+  let preference=defaultPreference;
   try{
     const saved=localStorage.getItem(key);
     if(allowed.has(saved))preference=saved;
@@ -25,7 +26,7 @@
     apply();
   });
   system.addEventListener?.('change',()=>{if(preference==='system')apply();});
-  addEventListener('storage',e=>{if(e.key===key){preference=allowed.has(e.newValue)?e.newValue:'system';apply();}});
+  addEventListener('storage',e=>{if(e.key===key){preference=allowed.has(e.newValue)?e.newValue:defaultPreference;apply();}});
   apply();
   document.addEventListener('DOMContentLoaded',apply,{once:true});
 })();
