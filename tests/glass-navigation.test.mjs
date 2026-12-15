@@ -34,6 +34,7 @@ for(const [i,id] of ['agenda','followups','contacts','notes','currency','setting
   }
   if(id==='followups'){
     assert.equal(ui.w.document.querySelectorAll('.glass-follow-card .badge').length,1);
+    assert.equal(ui.w.document.querySelector('.glass-follow-card .glass-client-type').textContent,'Blerës');
     assert.equal(ui.w.document.querySelector('.glass-follow-card details').open,false);
     const fill=(id,value)=>{ui.$(id).value=value;ui.$(id).dispatchEvent(new ui.w.Event('input'));};
     ui.$('quickFollowAdd').click();
@@ -43,6 +44,7 @@ for(const [i,id] of ['agenda','followups','contacts','notes','currency','setting
     assert.equal(ui.$('quickFollowPhoneRow').classList.contains('hidden'),true);
     await ui.$('quickFollowForm').onsubmit({preventDefault(){}});
     assert.equal(ui.w.document.querySelectorAll('.glass-follow-card').length,2);
+    assert.ok([...ui.w.document.querySelectorAll('.glass-follow-card .glass-client-type')].some(x=>x.textContent==='Qiramarrës'));
     ui.$('quickFollowAdd').click();
     fill('quickFollowName','Klient i ri provë');
     fill('quickFollowPhone','069 000 0033');
@@ -56,6 +58,7 @@ for(const [i,id] of ['agenda','followups','contacts','notes','currency','setting
   }
   if(id==='contacts'){
     assert.equal(ui.$('clientCards').querySelectorAll('.client-card').length,3);
+    assert.ok([...ui.$('clientCards').querySelectorAll('.glass-client-type')].some(x=>x.textContent==='Qiramarrës'));
     assert.match(ui.$('clientCards').textContent,/Klient i ri provë/);
   }
   if(id==='notes'){

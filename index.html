@@ -922,6 +922,11 @@ function serializeContact(payload){
     custom_fields: payload.customFields || []
   };
 }
+const CLIENT_TYPE_LABELS = new Map([
+  ['bleres','Blerës'],['shites','Shitës'],['qiramarres','Qiramarrës'],
+  ['qiradhenes','Qiradhënës'],['kompani','Kompani'],['investitor','Investitor']
+]);
+function clientTypeLabel(type){return CLIENT_TYPE_LABELS.get(String(type||'').trim().toLowerCase()) || 'Pa tip';}
 function mapContact(row){
   return {
     id: String(row.id),
@@ -1460,7 +1465,7 @@ function renderContacts(){
     return `<tr>
       <td><div style="font-weight:800">${escapeHtml(c.name)}</div><div class="small">${escapeHtml(c.phone || '-')} · ${escapeHtml(c.email || '-')}</div></td>
       <td>${isManager()?escapeHtml(statusLabel(c.status)):`<select class="inline-select" onchange="updateContactField('${c.id}','status',this.value)">${statusOptionsHtml(c.status)}</select>`}</td>
-      <td><span>${escapeHtml(sourceLabel(c.source))}</span><div class="small">${escapeHtml(c.type || '-')}</div></td>
+      <td><span>${escapeHtml(sourceLabel(c.source))}</span><div class="small">${escapeHtml(clientTypeLabel(c.type))}</div></td>
       <td>${escapeHtml(c.zone || '-')}<div class="small">${escapeHtml(c.proptype || '-')}</div></td>
       <td>${(()=>{const f=contactLatestFollowup(c.id); const st=f ? ((f.status==='në_pritje' && f.dueDate && f.dueDate < today()) ? 'e_vonuar' : f.status) : null; return `${escapeHtml(f?.dueDate || c.followupDate || '-')}<div class=\"small\">${escapeHtml(f?.note || c.followupNote || '')}</div>${st ? `<div class=\"small\"><span class=\"badge ${followupBadgeClass(st)}\">${followupLabel(st)}</span></div>`:''}`;})()}</td>
       <td>${isManager()?escapeHtml(priorityLabel(c.priority)):`<select class="inline-select" onchange="updateContactField('${c.id}','priority',this.value)">${priorityOptionsHtml(c.priority)}</select>`}</td>
@@ -1498,6 +1503,7 @@ function renderFollowups(){
       <div class="glass-item-main">
         <div class="glass-item-meta">${escapeHtml(date)}${canSeeTeamWork()&&owner?` · ${escapeHtml(owner.name)}`:''}</div>
         <h3 class="glass-item-title">${escapeHtml(c?.name||'-')}</h3>
+        ${c ? `<span class="glass-client-type" aria-label="Tipi i klientit: ${escapeHtml(clientTypeLabel(c.type))}">${escapeHtml(clientTypeLabel(c.type))}</span>` : ''}
         ${noteBlock}
       </div>
       <div class="glass-follow-side">

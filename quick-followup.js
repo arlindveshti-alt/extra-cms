@@ -103,7 +103,11 @@
       const meta=make('p','glass-item-meta',[c.phone,c.zone,c.proptype].filter(Boolean).join(' · '));
       const button=make('button','btn',isManager()?'Shiko':'Hap klientin');
       button.type='button';button.setAttribute('aria-label',button.textContent+': '+(c.name||'Pa emër'));button.onclick=()=>openContactModal(c.id);
-      article.append(title,badge,meta,button);box.append(article);
+      const identity=make('div','glass-client-identity');
+      const type=make('span','glass-client-type',clientTypeLabel(c.type));
+      type.setAttribute('aria-label','Tipi i klientit: '+type.textContent);
+      identity.append(title,type);
+      article.append(identity,badge,meta,button);box.append(article);
     }
     if(!data.length)box.append(make('p','empty','Nuk u gjet asnjë klient.'));
   };
