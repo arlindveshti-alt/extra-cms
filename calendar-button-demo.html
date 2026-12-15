@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="sq">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Extra CMS · Prova e kalendarit</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;padding:20px;background:#131a29;color:#f0f4fb;font:16px/1.5 system-ui,sans-serif;min-height:100svh;display:grid;place-items:center}
+main{width:min(100%,430px);background:#202a3c;border:1px solid #37445c;border-radius:22px;padding:24px}small{color:#b5c2d9}h1{font-size:1.5rem;margin:.3rem 0}.action{display:block;padding:.65rem 1rem;text-decoration:none;border-radius:10px;text-align:center;font-weight:650;color:#101b2a;background:#d0dcf4;margin:1rem 0}.action[hidden]{display:none}p{margin:.45rem 0}li{margin:.2rem 0}</style>
+<main>
+ <small>EXTRA CMS · PROVË E IZOLUAR</small><h1>Lidhe kalendarin</h1>
+ <p>Butoni hap Apple Calendar. Atje konfirmo <strong>Subscribe</strong>. Nuk duhet të kopjosh linkun ose të futësh fjalëkalim.</p>
+ <a hidden id="apple" class="action" rel="noreferrer">Hape në Apple Calendar</a>
+ <p id="status" role="status">Ky link nuk përmban kodin e provës.</p>
+ <ul><li>Detyrë, 16 dhjetor në 11:30</li><li>Follow up, 16 dhjetor në 14:15</li></ul>
+ <small>Vetëm të dhëna fiktive. Versioni live nuk është ndryshuar.</small>
+</main>
+<script>
+const key=location.hash.slice(1);
+if(/^[a-f0-9]{64}$/.test(key)){
+ const apple=document.getElementById('apple');
+ apple.href='webcal://lkidosmbyubcdodlnwbr.supabase.co/functions/v1/cms-calendar/feed.ics?key='+key;
+ apple.hidden=false;
+ document.getElementById('status').textContent='Nëse je në Mac, On My Mac mjafton për provën.';
+}
+</script>
+</html>
