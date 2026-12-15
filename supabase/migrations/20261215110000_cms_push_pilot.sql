@@ -44,6 +44,7 @@ create table public.cms_push_queue (
  state text not null default 'queued' check(state in ('queued','working','sent','discarded')),
  tries smallint not null default 0,
  picked_at timestamptz,
+ sent_device_ids uuid[] not null default array[]::uuid[],
  unique(kind,target_id)
 );
 alter table public.cms_push_queue enable row level security;
@@ -64,7 +65,7 @@ begin
    insert into public.cms_push_queue(owner_id,kind,target_id,send_at,expires_at)
      values(new.owner_id,'assignment',new.id,now(),now()+interval '10 minutes')
      on conflict(kind,target_id) do update set owner_id=excluded.owner_id,send_at=excluded.send_at,
-       expires_at=excluded.expires_at,state='queued',tries=0,picked_at=null;
+       expires_at=excluded.expires_at,state='queued',tries=0,picked_at=null,sent_device_ids=array[]::uuid[];
  elsif new.kind<>'task' or new.completed_at is not null or new.owner_id is not distinct from new.created_by then
    delete from public.cms_push_queue where kind='assignment' and target_id=new.id and state <> 'sent';
  end if;
@@ -83,7 +84,7 @@ begin
    insert into public.cms_push_queue(owner_id,kind,target_id,send_at,expires_at)
      values(new.user_id,'followup',new.id,new.push_remind_at,new.push_remind_at+interval '15 minutes')
      on conflict(kind,target_id) do update set owner_id=excluded.owner_id,send_at=excluded.send_at,
-       expires_at=excluded.expires_at,state='queued',tries=0,picked_at=null;
+       expires_at=excluded.expires_at,state='queued',tries=0,picked_at=null,sent_device_ids=array[]::uuid[];
  elsif tg_op='UPDATE' and new.push_remind_at<=now() and new.push_remind_at is distinct from old.push_remind_at then
    delete from public.cms_push_queue where kind='followup' and target_id=new.id and state<>'sent';
  end if;
