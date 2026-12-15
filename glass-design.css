@@ -149,3 +149,5 @@ html[data-cms-theme=dark] .glass-client-type { color: #c6d7f0; background: #2636
 .cms-glass-mounted .glass-motivation h2 { font-size: var(--cms-body); font-weight: 700; line-height: 1.3; margin: 0; }
 .cms-glass-mounted .glass-motivation p { margin: 0; grid-column: 1 / -1; color: var(--muted); font-size: var(--cms-body); line-height: 1.45; }
 html[data-cms-theme=dark] .cms-glass-mounted .glass-motivation svg { color: #b2ccf8; }
+
+.cms-glass-mounted .glass-push-status{margin:0;padding:0 var(--cms-inset) var(--cms-inset)}

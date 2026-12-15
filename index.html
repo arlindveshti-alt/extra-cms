@@ -278,8 +278,9 @@ img{display:block;max-width:100%}
   .pipeline-wrap{display:grid;grid-template-columns:minmax(0,1fr);overflow:visible}.pipeline-col{min-width:0;max-width:none}
   .login-wrap{padding:12px;min-height:100dvh}.login-card{padding:16px}
 }
-#cmsInstallDialog{width:min(420px,calc(100% - 20px));border:1px solid var(--line);border-radius:13px;padding:16px;color:var(--text)}
-#cmsInstallDialog::backdrop{background:#23304655}#cmsInstallDialog h2{margin:0 0 8px;font-size:18px}#cmsInstallDialog p{margin:0 0 12px}
+#cmsInstallDialog,#cmsPushPrompt{width:min(420px,calc(100% - 20px));border:1px solid var(--line);border-radius:13px;padding:16px;color:var(--text)}
+#cmsInstallDialog::backdrop,#cmsPushPrompt::backdrop{background:#23304655}#cmsInstallDialog h2,#cmsPushPrompt h2{margin:0 0 8px;font-size:18px}#cmsInstallDialog p,#cmsPushPrompt p{margin:0 0 12px}
+.cms-push-choice{display:flex;gap:8px;flex-wrap:wrap}.cms-push-choice .btn{min-height:44px}
 </style>
 <style>
 .logo{height:52px}.login-logo{width:min(205px,100%)}
@@ -309,6 +310,15 @@ html[data-cms-theme=dark] :is(.logo,.login-logo,#glassBrandLogo){filter:brightne
 </head>
 <body>
 
+<p id="cmsPushStatus" class="small hidden" role="status" aria-live="polite"></p>
+<dialog id="cmsPushPrompt" aria-labelledby="cmsPushHeading" aria-describedby="cmsPushDescription">
+  <h2 id="cmsPushHeading">Do kujtesa në telefon?</h2>
+  <p id="cmsPushDescription">Merr njoftime për detyrat e reja dhe ndjekjet me orar, edhe kur aplikacioni është i mbyllur. Në ekranin e kyçur nuk shfaqen të dhënat e klientëve.</p>
+  <form method="dialog" class="cms-push-choice">
+    <button type="button" id="cmsPushAccept" class="btn primary">Aktivizo njoftimet</button>
+    <button type="submit" class="btn" autofocus>Jo tani</button>
+  </form>
+</dialog>
 <dialog id="cmsInstallDialog" aria-labelledby="cmsInstallHeading"><h2 id="cmsInstallHeading">Instalo EXTRA CMS</h2><p id="cmsInstallInstructions"></p><form method="dialog"><button class="btn primary">Mbyll</button></form></dialog>
 <div id="loginScreen" class="login-wrap">
   <div class="login-card">
@@ -352,6 +362,7 @@ html[data-cms-theme=dark] :is(.logo,.login-logo,#glassBrandLogo){filter:brightne
       <button id="newContactBtn" class="btn primary" onclick="openContactModal()">+ Klient</button>
       <button id="adminOnlyUserBtn" class="btn secondary hidden" onclick="openUserModal()">+ Agjent</button>
       <button class="btn" onclick="exportCSV()">Eksporto CSV</button>
+      <button id="cmsPushToggle" class="btn hidden" type="button" aria-pressed="false">Aktivizo njoftimet</button>
       <button id="cmsInstallApp" class="btn hidden" type="button">Instalo app-in</button>
       <button class="btn danger" onclick="logout()">Dil</button>
     </div>
@@ -410,6 +421,8 @@ html[data-cms-theme=dark] :is(.logo,.login-logo,#glassBrandLogo){filter:brightne
           <button type="button" data-glass-route="team" id="glassTeam"><span>Agjentët</span><span aria-hidden="true">›</span></button>
           <button type="button" id="glassExport"><span>Eksporto kontaktet</span><span aria-hidden="true">›</span></button>
           <button type="button" id="glassInstall"><span>Instalo aplikacionin</span><span aria-hidden="true">›</span></button>
+          <button type="button" id="glassPushToggle" class="hidden" aria-pressed="false">Aktivizo njoftimet</button>
+          <p class="small glass-push-status hidden" id="glassPushStatus" role="status" aria-live="polite"></p>
         </div>
         <div class="glass-settings-block"><button type="button" id="glassLogout" class="glass-signout"><span>Dil nga llogaria</span></button></div>
       </section>
@@ -536,6 +549,7 @@ html[data-cms-theme=dark] :is(.logo,.login-logo,#glassBrandLogo){filter:brightne
           <div class="small">Nëse klienti nuk është në listë, shtohet kur ruan follow up.</div>
           <label id="quickFollowPhoneRow">Telefon (opsional)<input id="quickFollowPhone" class="input" type="tel" maxlength="40" autocomplete="off"></label>
           <label>Data<input id="quickFollowDate" class="input" type="date" required></label>
+          <label class="hidden" id="quickFollowTimeRow">Ora e kujtesës (opsionale, Tiranë)<input id="quickFollowTime" class="input" type="time"></label>
           <label>Shënim (opsional)<textarea id="quickFollowNote" class="textarea" rows="2" maxlength="1000"></textarea></label>
           <div class="quick-follow-actions"><button id="quickFollowCancel" class="btn" type="button">Anulo</button><button id="quickFollowSave" class="btn primary" type="submit">Ruaj</button></div>
         </form>
@@ -561,6 +575,10 @@ html[data-cms-theme=dark] :is(.logo,.login-logo,#glassBrandLogo){filter:brightne
             <label id="agendaAssignLabel" class="hidden">Për <select id="agendaAssign" class="select"></select></label>
             <label>Tipi <select id="agendaKind" class="select"><option value="event">Aktivitet</option><option value="task">Detyrë</option></select></label>
             <label class="agenda-wide">Titulli <input id="agendaTitle" class="input" maxlength="140" required></label>
+            <label id="agendaPushLabel" class="agenda-wide hidden">Lloji që shfaqet në njoftim
+              <select id="agendaPushKind" class="select"><option value="task">Detyrë</option><option value="call">Telefonatë</option><option value="meeting">Takim</option><option value="viewing">Vizitë prone</option></select>
+              <small>Telefoni shfaq vetëm llojin dhe orarin, jo titullin e plotë apo shënimet.</small>
+            </label>
             <label>Data <input id="agendaDate" class="input" type="date" required></label>
             <label>Ora e nisjes <input id="agendaStart" class="input" type="time" required></label>
             <label>Ora e mbarimit (opsionale) <input id="agendaEnd" class="input" type="time"></label>
@@ -674,6 +692,7 @@ html[data-cms-theme=dark] :is(.logo,.login-logo,#glassBrandLogo){filter:brightne
         <div class="field-label">Data e follow up</div>
         <input id="c_followup" class="input" type="date">
       </div>
+      <label id="contactPushReminderRow" class="field-group hidden"><span class="field-label">Ora e kujtesës (Tiranë)</span><input id="c_push_remind" class="input" type="time"></label>
       <div class="field-group">
         <div class="field-label">Agjenti përgjegjës</div>
         <select id="c_owner" class="select"></select>
@@ -971,6 +990,7 @@ function mapFollowup(row){
     contactId: String(row.contact_id),
     userId: row.user_id,
     dueDate: row.due_date || '',
+    reminderTime: row.push_remind_local?.slice(0,5) || '',
     note: row.note || '',
     status: row.status || (row.completed ? 'e_kryer' : 'në_pritje'),
     completed: !!row.completed,
@@ -1093,6 +1113,7 @@ async function login(){
   finally{cmsSessionBoot=false;cmsFormBusy(form,false);}
 }
 async function logout(){
+  if(window.cmsRemovePushDevice)await window.cmsRemovePushDevice();
   await sb.auth.signOut();
   currentUser = null;
   currentProfile = null;
@@ -1182,7 +1203,7 @@ async function agendaLoad(){
   if(!owner){status.textContent=ag('agendaOwner').options.length>1?'Zgjidh një agjent për të parë agjendën.':'Nuk ka ende agjentë të regjistruar.';return;}
   status.textContent='Po ngarkohet agjenda…';
   try{
-    const {data,error}=await sb.from('agenda_events').select('id,owner_id,created_by,kind,completed_at,event_date,start_time,end_time,title,location,notes').eq('owner_id',owner)
+    const {data,error}=await sb.from('agenda_events').select('id,owner_id,created_by,kind,completed_at,event_date,start_time,end_time,title,location,notes'+(window.cmsPushReady?',notification_kind':'')).eq('owner_id',owner)
       .gte('event_date',dates[0]).lte('event_date',dates[dates.length-1]).order('event_date').order('start_time').order('id');
     if(seq!==agenda.seq||actor!==currentUser?.id)return;
     if(error)throw error;
@@ -1229,6 +1250,7 @@ function agendaSyncKind(){
   const requiredTask=isManager()||(isAdmin()&&ag('agendaAssign').value!==currentUser?.id);
   if(requiredTask)ag('agendaKind').value='task';
   ag('agendaKind').disabled=requiredTask;
+  ag('agendaPushLabel').classList.toggle('hidden',!requiredTask||!window.cmsPushReady);
 }
 function agendaEdit(row){
   if(!currentUser||agenda.saving||(row&&(isManager()||row.created_by!==currentUser.id)))return;
@@ -1242,6 +1264,7 @@ function agendaEdit(row){
   const target=row?.owner_id||(canSeeTeamWork()?ag('agendaOwner').value:currentUser.id);
   if([...assigned.options].some(o=>o.value===target))assigned.value=target;
   ag('agendaKind').value=row?.kind||'event';
+  ag('agendaPushKind').value=row?.notification_kind||'task';
   agendaSyncKind();
   ag('agendaFormError').textContent='';ag('agendaFormTitle').textContent=row?'Ndrysho aktivitetin':'Aktivitet i ri';
   ag('agendaTitle').value=row?.title||'';ag('agendaDate').value=row?.event_date||ag('agendaDay').value;
@@ -1262,7 +1285,7 @@ async function agendaSave(event){
   if(!title||!date||!start||(end&&end<=start)){
     ag('agendaFormError').textContent='Plotëso titullin, datën dhe orën; ora e mbarimit duhet të jetë pas nisjes.';return;
   }
-  const payload={owner_id:owner,kind,title,event_date:date,start_time:start,end_time:end||null,location:ag('agendaPlace').value.trim()||null,notes:ag('agendaNotes').value.trim()||null};
+  const payload={owner_id:owner,kind,title,...(window.cmsPushReady?{notification_kind:owner!==actor?ag('agendaPushKind').value:'task'}:{}),event_date:date,start_time:start,end_time:end||null,location:ag('agendaPlace').value.trim()||null,notes:ag('agendaNotes').value.trim()||null};
   agenda.saving=true;ag('agendaSave').disabled=true;ag('agendaFormError').textContent='';
   try{
     const base=sb.from('agenda_events');
@@ -1341,6 +1364,7 @@ function initApp(){
   renderAll();
   window.cmsGlassInit?.();
   if(window.cmsApplyRoute)window.cmsApplyRoute();
+  if(window.cmsRefreshPush)window.cmsRefreshPush();
   buildTeamHead();
   enableTableResize(document.getElementById('contactsTable'));
   enableTableResize(document.getElementById('teamTable'));
@@ -1572,6 +1596,7 @@ function openContactModal(id=null){
   document.getElementById('c_owner').value = c?.ownerId || currentUser.id;
   document.getElementById('c_owner').disabled = !isAdmin();
   const latestFollow = c ? contactLatestFollowup(c.id) : null;
+  document.getElementById('c_push_remind').value = latestFollow?.reminderTime || '';
   document.getElementById('c_followupStatus').value = latestFollow ? (latestFollow.status || 'në_pritje') : 'në_pritje';
   document.getElementById('newComment').value = '';
   document.getElementById('deleteContactBtn').classList.toggle('hidden', !id);
@@ -1644,6 +1669,8 @@ function closeContactModal(){
 }
 async function saveContact(){
   if(isManager())return;
+  const reminderTime=document.getElementById('c_push_remind').value;
+  if(reminderTime&&!document.getElementById('c_followup').value){alert('Zgjidh datën e ndjekjes para orës së kujtesës.');return;}
   const name = document.getElementById('c_name').value.trim();
   if(!name){ alert('Emri është i detyrueshëm.'); return; }
   const ownerId = isAdmin() ? document.getElementById('c_owner').value : currentUser.id;
@@ -1699,6 +1726,7 @@ async function saveContact(){
       contact_id:Number(mapped.id),
       user_id:mapped.ownerId,
       due_date: dueDate || today(),
+      ...(window.cmsPushReady?{push_remind_local:reminderTime||null}:{}),
       note: followupNote || null,
       status: followupStatus,
       completed: followupStatus === 'e_kryer',
@@ -1717,6 +1745,7 @@ async function saveContact(){
       fuRes = await sb.from('followups').insert(fuPayload).select().single();
       if(!fuRes.error && fuRes.data) followups.unshift(mapFollowup(fuRes.data));
     }
+    if(fuRes.error){alert('Kontakti u ruajt, por ndjekja dhe kujtesa nuk u ruajtën.');}
   }
 
   closeContactModal();
@@ -2194,5 +2223,6 @@ else {cmsSessionBoot=true;bootstrapSession().finally(()=>{cmsSessionBoot=false;}
 <script src="/mobile-home.js" defer></script>
 <script src="/pwa.js" defer></script>
 <script src="/quick-followup.js"></script>
+<script src="/push-client.js" defer></script>
 </body>
 </html>
