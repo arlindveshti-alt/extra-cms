@@ -3,17 +3,27 @@
 <title>EXTRA CMS · Provë njoftimi</title><style>body{background:#f2f5ff;color:#243046;font:16px system-ui;margin:0;padding:20px}main{max-width:440px;margin:2rem auto;background:#fff;border:1px solid #e0e5ef;border-radius:16px;padding:20px}h1{font-size:1.3rem}button{background:#dae3fc;color:#182747;border:0;border-radius:9px;padding:12px;font:inherit;min-height:44px}p{line-height:1.45}</style>
 <main><h1>EXTRA CMS · Provë njoftimi</h1><p>Ky është një test i veçuar. Nuk kërkon hyrje dhe nuk përdor të dhëna klientësh.</p><button id="try" disabled>Aktivizo dhe dërgo provën</button><p id="status" role="status" aria-live="polite">Po përgatitet prova…</p></main>
 <script type="module">
-const code=location.hash.slice(1);
-history.replaceState(null,'',location.pathname);
+let code=location.hash.slice(1);
+const storageKey='extra-cms-phone-test-ticket';
+try{
+ if(code)sessionStorage.setItem(storageKey,code);
+ else code=sessionStorage.getItem(storageKey)||'';
+}catch{}
+if(location.hash)history.replaceState(null,'',location.pathname);
 const button=document.getElementById('try'), status=document.getElementById('status');
 const say=text=>status.textContent=text;
-const enc=bytes=>btoa(String.fromCharCode(...bytes)).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');
+const enc=bytes=>btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
 let registration, signing, publicRaw;
 try{
  if(!/^[A-Za-z0-9_-]{32}$/.test(code))throw Error('Rihape linkun e provës nga biseda.');
  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))throw Error('Hape linkun me Chrome në Android për këtë provë.');
  await navigator.serviceWorker.register('/sw.js');
- registration=await navigator.serviceWorker.ready;
+ let timeout;
+ try {
+  registration=await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>{
+   timeout=setTimeout(()=>reject(Error('Prova nuk u ngarkua. Rifresko faqen në Chrome.')),9000);
+  })]);
+ } finally { clearTimeout(timeout); }
  const pair=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
  publicRaw=new Uint8Array(await crypto.subtle.exportKey('raw',pair.publicKey));
  signing={publicKey:enc(publicRaw),privateKey:(await crypto.subtle.exportKey('jwk',pair.privateKey)).d};
@@ -28,8 +38,8 @@ button.onclick=async()=>{
   const old=await registration.pushManager.getSubscription();if(old)await old.unsubscribe();
   const sub=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:publicRaw});
   const r=await fetch('/api/phone-test',{method:'POST',headers:{Authorization:'Bearer '+code,'Content-Type':'application/json'},body:JSON.stringify({subscription:sub.toJSON(),signing}),keepalive:true});
-  if(r.status!==202){await sub.unsubscribe();throw Error('Prova nuk u programua.');}
-  signing=null;say('U programua. Kalo te ekrani kryesor ose kyçe telefonin tani. Njoftimi i provës pritet pas rreth 15 sekondash.');
+  if(r.status!==202){await sub.unsubscribe();throw Error(r.status===404?'Linku i provës ka skaduar.':r.status===403?'Rihape linkun e provës nga biseda.':'Prova nuk u programua.');}
+  signing=null;try{sessionStorage.removeItem(storageKey);}catch{}say('U programua. Kalo te ekrani kryesor ose kyçe telefonin tani. Njoftimi i provës pritet pas rreth 15 sekondash.');
  }catch(err){say(err.message||'Prova nuk u krye.');}
 };
 </script></html>
