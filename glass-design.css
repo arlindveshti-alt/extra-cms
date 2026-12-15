@@ -1,0 +1,126 @@
+/* Shared type and spacing for all six glass routes. Keep the legacy desktop tables. */
+:root {
+  --cms-font: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --cms-title: 18px;
+  --cms-body: 14px;
+  --cms-caption: 12px;
+  --cms-gap: 8px;
+  --cms-section-gap: 16px;
+  --cms-inset: 12px;
+  --cms-radius: 16px;
+  --cms-control: 44px;
+  --cms-rail: 520px;
+}
+body, body :is(button,input,select,textarea) { font-family: var(--cms-font); }
+.cms-glass-mounted .main { font-family: var(--cms-font); font-size: var(--cms-body); line-height: 1.45; }
+.cms-glass-mounted .main > :is(header,section):not(#homeView) {
+  box-sizing: border-box; width: 100%; max-width: var(--cms-rail); min-width: 0; margin-inline: auto;
+}
+.cms-glass-mounted .glass-header {
+  min-height: 60px; grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
+  padding-inline: 0; margin-bottom: var(--cms-section-gap);
+}
+.cms-glass-mounted .glass-header h1 { font-size: var(--cms-title); font-weight: 700; line-height: 1.25; letter-spacing: -.02em; }
+.cms-glass-mounted .glass-header :is(.glass-back,.glass-page-action),
+.cms-glass-mounted .main :is(.btn,.glass-inline-action,.glass-note-actions button,.glass-settings-block button,.glass-fx-source-link) {
+  font-family: var(--cms-font); font-size: var(--cms-body); font-weight: 600; line-height: 1.25;
+  min-height: var(--cms-control); white-space: normal; overflow-wrap: anywhere;
+}
+.cms-glass-mounted .main :is(.btn,.glass-inline-action,.glass-note-actions button,.glass-fx-source-link) { border-radius: 10px; padding: 8px 10px; }
+.cms-glass-mounted .glass-grid { gap: var(--cms-gap); width: min(100%, var(--cms-rail)); }
+.cms-glass-mounted .glass-tile { min-height: 58px; border-radius: var(--cms-radius); }
+.cms-glass-mounted .glass-tile-label { font-size: var(--cms-body); font-weight: 600; line-height: 1.25; letter-spacing: 0; }
+
+.cms-glass-mounted .main :is(.glass-item-title,#agendaView .agenda-event h4.glass-item-title,.glass-fx-heading h2,.glass-account strong,.glass-theme-label) {
+  font-family: var(--cms-font); font-size: var(--cms-body); font-weight: 700; line-height: 1.35;
+  letter-spacing: 0; margin: 0; overflow-wrap: anywhere;
+}
+.cms-glass-mounted .main :is(.small,.glass-item-meta,.glass-section-caption,.glass-note-excerpt,.glass-item-details,.glass-item-details p,.glass-note-text,.glass-account p,.glass-kicker,#agendaAccess,#agendaView .agenda-day h3,#agendaView .agenda-time) {
+  font-size: var(--cms-caption); line-height: 1.45; letter-spacing: 0;
+}
+.cms-glass-mounted .main :is(.glass-item-meta,.glass-item-details,.glass-note-excerpt) { margin-block: 4px 0; }
+.cms-glass-mounted .main :is(.badge,.agenda-task,.glass-item-tag,#agendaView .agenda-event .agenda-task,.glass-follow-side .badge) {
+  font-size: var(--cms-caption); line-height: 1.25; font-weight: 600; padding: 4px 8px; border-radius: 999px;
+}
+.cms-glass-mounted .main :is(label,.field-label) { font-size: var(--cms-caption); font-weight: 600; line-height: 1.35; }
+.cms-glass-mounted .main label { gap: 4px; min-width: 0; }
+.cms-glass-mounted .main :is(.input,.select,.textarea,.glass-fx-converter input,.glass-fx-converter select,.glass-note-form input,.glass-note-form textarea) {
+  box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; min-height: var(--cms-control);
+  border-radius: 10px; font-family: var(--cms-font); font-size: 16px; line-height: 1.25; font-weight: 400;
+  padding: 8px 10px; /* 16px keeps iOS from zooming on focus */
+}
+.cms-glass-mounted .main :is(input[type=date],input[type=time]) { display: block; text-align: start; }
+.cms-glass-mounted .main :is(input[type=date],input[type=time])::-webkit-date-and-time-value { text-align: start; }
+.cms-glass-mounted .main :is(#contactsView.panel,#followupsView.panel,#agendaView.panel) { padding: 0; border: 0; background: none; box-shadow: none; }
+.cms-glass-mounted .main :is(.glass-inner-card,.glass-account,.glass-theme-section) { padding: var(--cms-inset); border-radius: var(--cms-radius); min-width: 0; }
+.cms-glass-mounted .main :is(#clientCards,#followupsList,#agendaEntries,#glassNotesList,#settingsView) { gap: var(--cms-gap); }
+.cms-glass-mounted .main :is(#agendaStatus,#quickFollowStatus,#glassNotesStatus):empty { display: none; }
+
+.cms-glass-mounted .contacts-toolbar {
+  position: static; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: end; gap: var(--cms-gap);
+  padding: 0; margin: 0 0 var(--cms-section-gap); overflow: visible; border: 0; background: none;
+}
+.cms-glass-mounted .contacts-toolbar :is(.toolbar-left,.toolbar-right) { display: contents; }
+.cms-glass-mounted .contacts-toolbar :is(#searchInput,#ownerFilter) { grid-column: 1 / -1; }
+.cms-glass-mounted .contacts-toolbar :is(#searchInput,#statusFilter,#ownerFilter,#sortBy) { width: 100%; }
+
+.cms-glass-mounted #agendaView > .agenda-heading,
+.cms-glass-mounted .notes-intro {
+  display: grid; grid-template-columns: minmax(0,1fr) auto; gap: var(--cms-gap); align-items: center;
+  margin: 0 0 var(--cms-section-gap);
+}
+.cms-glass-mounted .notes-intro p { margin: 0; }
+.cms-glass-mounted #agendaView > .agenda-controls { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--cms-gap); align-items: end; }
+.cms-glass-mounted .agenda-navigation {
+  grid-column: 1 / -1; display: grid; grid-template-columns: minmax(44px,1fr) minmax(0,2fr) minmax(44px,1fr); gap: var(--cms-gap);
+}
+.cms-glass-mounted #agendaOwnerLabel { grid-column: 1 / -1; }
+.cms-glass-mounted #agendaView .agenda-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: end; gap: var(--cms-gap); }
+.cms-glass-mounted #agendaView .agenda-wide { grid-column: 1 / -1; }
+.cms-glass-mounted #agendaView #agendaForm { padding: var(--cms-inset); margin: var(--cms-section-gap) 0; border-radius: var(--cms-radius); }
+.cms-glass-mounted #agendaView #agendaForm h3 { margin: 0 0 var(--cms-gap); font-size: var(--cms-body); }
+.cms-glass-mounted #agendaView #agendaForm > .agenda-controls,
+.cms-glass-mounted :is(.quick-follow-actions,.glass-note-actions) {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--cms-gap); margin-top: var(--cms-gap); justify-content: stretch;
+}
+.cms-glass-mounted #agendaView #agendaForm > .agenda-controls { direction: ltr; }
+.cms-glass-mounted #agendaView .agenda-day { display: grid; gap: var(--cms-gap); margin: var(--cms-section-gap) 0 0; }
+.cms-glass-mounted #agendaView .agenda-day > h3 { margin: 0; }
+.cms-glass-mounted #agendaView .agenda-event {
+  grid-template-columns: minmax(0,1fr); align-items: start; gap: 4px; margin: 0; padding: var(--cms-inset);
+}
+.cms-glass-mounted #agendaView .agenda-actions { grid-column: 1; margin-top: 4px; gap: var(--cms-gap); justify-content: flex-end; }
+.cms-glass-mounted #agendaView .agenda-time { padding: 0; font-variant-numeric: tabular-nums; }
+
+.cms-glass-mounted #followupsView .followups-toolbar {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--cms-gap);
+  align-items: stretch; margin: 0 0 var(--cms-section-gap) !important;
+}
+.cms-glass-mounted #followupsView #followupSort { max-width: none !important; grid-column: 1; grid-row: 1; }
+.cms-glass-mounted #followupsView #quickFollowAdd { grid-column: 2; grid-row: 1; margin: 0; }
+.cms-glass-mounted #followupsView :is(#quickFollowForm,#quickFollowStatus) { max-width: none; margin-bottom: var(--cms-section-gap); }
+.cms-glass-mounted #quickFollowForm { gap: var(--cms-gap); }
+.cms-glass-mounted .main :is(.glass-follow-card,.client-card) { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,8.5rem); gap: var(--cms-gap); align-items: start; }
+.cms-glass-mounted :is(.glass-follow-side,.client-card .badge,.client-card .btn) { min-width: 0; justify-self: end; max-width: 100%; }
+.cms-glass-mounted .glass-follow-side { padding: 0; }
+.cms-glass-mounted .client-card .glass-item-meta:empty { display: none; }
+.cms-glass-mounted .client-card .btn { grid-column: 2; }
+.cms-glass-mounted .main :is(.glass-item-main,.glass-note-contents) { min-width: 0; }
+
+.cms-glass-mounted .glass-note-form { margin: 0 0 var(--cms-section-gap); gap: var(--cms-gap); }
+.cms-glass-mounted .glass-note-card .glass-note-actions { margin-top: var(--cms-gap); }
+.cms-glass-mounted .glass-theme-label { margin-bottom: var(--cms-gap); }
+.cms-glass-mounted .glass-theme-picker { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; }
+.cms-glass-mounted .glass-account { gap: var(--cms-gap); }
+.cms-glass-mounted .glass-settings-block > button { padding-inline: var(--cms-inset); }
+.cms-glass-mounted .glass-settings-block > button span[aria-hidden] { font-size: 18px; }
+.cms-glass-mounted .glass-fx-converter { grid-template-columns: repeat(2,minmax(0,1fr)); align-items: end; gap: var(--cms-gap); margin-block: var(--cms-gap); }
+html[data-cms-theme=dark] .cms-glass-mounted .contacts-toolbar { background: transparent; }
+@media (max-width: 350px) {
+  :root { --cms-inset: 10px; }
+  .cms-glass-mounted .glass-header h1 { font-size: 16px; }
+  .cms-glass-mounted .main :is(.glass-follow-card,.client-card) { grid-template-columns: minmax(0,1fr) minmax(0,7rem); }
+}
+.agenda-navigation { display: flex; gap: var(--cms-gap); }
+.cms-glass-mounted :is(button,input,select,textarea,summary,a):focus-visible { outline: 2px solid #456eb5; outline-offset: 2px; }
+html[data-cms-theme=dark] .cms-glass-mounted :is(button,input,select,textarea,summary,a):focus-visible { outline-color: #b2cdff; }

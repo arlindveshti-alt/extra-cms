@@ -491,6 +491,7 @@ html[data-cms-theme=dark] :is(.logo,.login-logo,#glassBrandLogo){filter:brightne
  .client-card .btn{min-height:38px;font-size:.8rem}
 }
 </style>
+<link rel="stylesheet" href="/glass-design.css">
 </head>
 <body>
 
@@ -645,7 +646,7 @@ html[data-cms-theme=dark] :is(.logo,.login-logo,#glassBrandLogo){filter:brightne
         <div class="toolbar contacts-toolbar">
           <div class="toolbar-left">
             <input id="searchInput" class="input" placeholder="Kërko klient, telefon, zonë..." oninput="renderAll()">
-            <select id="statusFilter" class="select" onchange="renderAll()">
+            <select id="statusFilter" aria-label="Filtro sipas fazës" class="select" onchange="renderAll()">
               <option value="">Të gjitha fazat</option>
               <option value="i_ri">Lead i ri</option>
               <option value="kontaktuar">Kontaktuar</option>
@@ -661,14 +662,14 @@ html[data-cms-theme=dark] :is(.logo,.login-logo,#glassBrandLogo){filter:brightne
             <select id="ownerFilter" class="select hidden" onchange="renderAll()"></select>
           </div>
           <div class="toolbar-right">
-            <select id="sortBy" class="select" onchange="renderAll()">
-              <option value="updated_desc">Rendit: Më të rejat</option>
-              <option value="updated_asc">Rendit: Më të vjetrat</option>
-              <option value="name_asc">Rendit: Emri A-Z</option>
-              <option value="name_desc">Rendit: Emri Z-A</option>
-              <option value="followup_asc">Rendit: Follow up më i afërt</option>
-              <option value="priority_desc">Rendit: Prioriteti</option>
-              <option value="status_asc">Rendit: Statusi</option>
+            <select id="sortBy" aria-label="Rendit klientët" class="select" onchange="renderAll()">
+              <option value="updated_desc">Më të rejat</option>
+              <option value="updated_asc">Më të vjetrat</option>
+              <option value="name_asc">Emri A-Z</option>
+              <option value="name_desc">Emri Z-A</option>
+              <option value="followup_asc">Follow up më i afërt</option>
+              <option value="priority_desc">Prioriteti</option>
+              <option value="status_asc">Statusi</option>
             </select>
           </div>
         </div>
@@ -696,18 +697,18 @@ html[data-cms-theme=dark] :is(.logo,.login-logo,#glassBrandLogo){filter:brightne
       </section>
 
       <section id="followupsView" class="hidden panel card">
-        <div class="toolbar" style="margin-bottom:14px">
+        <div class="toolbar followups-toolbar" style="margin-bottom:14px">
           <div>
             <div class="label">Menaxhimi</div>
             <div class="glass-inner-heading" style="font-weight:800;margin-top:4px">Follow up</div>
           </div>
-          <select id="followupSort" class="select" style="max-width:240px" onchange="renderFollowups()">
-            <option value="date_asc">Rendit: Data më e afërt</option>
-            <option value="date_desc">Rendit: Data më e largët</option>
-            <option value="name_asc">Rendit: Emri A-Z</option>
+          <select id="followupSort" aria-label="Rendit follow up" class="select" style="max-width:240px" onchange="renderFollowups()">
+            <option value="date_asc">Data më e afërt</option>
+            <option value="date_desc">Data më e largët</option>
+            <option value="name_asc">Emri A-Z</option>
           </select>
+          <button type="button" id="quickFollowAdd" class="btn primary hidden" aria-controls="quickFollowForm" aria-expanded="false">+ Shto follow up</button>
         </div>
-        <button type="button" id="quickFollowAdd" class="btn primary hidden" aria-controls="quickFollowForm" aria-expanded="false">+ Shto follow up</button>
         <p id="quickFollowStatus" class="small" role="status" aria-live="polite"></p>
         <form id="quickFollowForm" class="glass-inner-card quick-follow-form hidden">
           <label for="quickFollowName">Klienti</label>
@@ -728,9 +729,9 @@ html[data-cms-theme=dark] :is(.logo,.login-logo,#glassBrandLogo){filter:brightne
           <button id="agendaAdd" type="button" class="btn primary hidden">+ Aktivitet i ri</button>
         </div>
         <div class="agenda-controls">
-          <button id="agendaPrev" type="button" class="btn" aria-label="Periudha e mëparshme">‹</button>
+          <div class="agenda-navigation"><button id="agendaPrev" type="button" class="btn" aria-label="Periudha e mëparshme">‹</button>
           <button id="agendaToday" type="button" class="btn">Sot</button>
-          <button id="agendaNext" type="button" class="btn" aria-label="Periudha tjetër">›</button>
+          <button id="agendaNext" type="button" class="btn" aria-label="Periudha tjetër">›</button></div>
           <label>Data <input id="agendaDay" class="input" type="date" required></label>
           <label>Pamja <select id="agendaMode" class="select"><option value="day">Dita</option><option value="week">Java</option></select></label>
           <label id="agendaOwnerLabel" class="hidden">Agjenti <select id="agendaOwner" class="select"></select></label>
