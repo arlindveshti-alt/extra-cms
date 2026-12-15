@@ -320,6 +320,32 @@ html[data-cms-theme=dark] :is(.logo,.login-logo,#glassBrandLogo){filter:brightne
   </form>
 </dialog>
 <dialog id="cmsInstallDialog" aria-labelledby="cmsInstallHeading"><h2 id="cmsInstallHeading">Instalo EXTRA CMS</h2><p id="cmsInstallInstructions"></p><form method="dialog"><button class="btn primary">Mbyll</button></form></dialog>
+<dialog id="cmsMfaSettings" class="cms-mfa-dialog" aria-labelledby="cmsMfaSettingTitle">
+  <h2 id="cmsMfaSettingTitle">Verifikimi me dy hapa</h2>
+  <p id="cmsMfaSettingMessage" role="status"></p>
+  <button id="cmsMfaStart" class="btn primary" type="button" hidden>Aktivizo 2FA</button>
+  <button id="cmsMfaDisable" class="btn" type="button" hidden>Çaktivizo 2FA</button>
+  <img id="cmsMfaQr" class="hidden" alt="Kodi QR për aplikacionin e kodeve">
+  <code id="cmsMfaSecret"></code>
+  <form id="cmsMfaSetupBody" class="auth-form hidden">
+    <label>Kodi me 6 shifra<input id="cmsMfaSetupCode" class="input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+    <button type="submit" class="btn primary">Konfirmo</button>
+  </form>
+  <button type="button" id="cmsMfaSetupClose" class="btn">Mbyll</button>
+</dialog>
+<dialog id="cmsMfaRecovery" class="cms-mfa-dialog" aria-labelledby="cmsMfaRecoveryTitle">
+  <h2 id="cmsMfaRecoveryTitle">Rikupero llogarinë e agjentit</h2>
+  <p id="cmsMfaRecoverySubject"></p>
+  <p>Daljet nga të gjitha pajisjet dhe heqja e 2FA kërkojnë kodin tënd. Agjenti merr link në emailin e vet të verifikuar.</p>
+  <form class="auth-form">
+    <label class="auth-choice"><input id="cmsMfaIdentityVerified" type="checkbox" required> E verifikova identitetin e agjentit</label>
+    <label>Arsyeja <textarea id="cmsMfaRecoveryReason" class="textarea" minlength="10" maxlength="240" required></textarea></label>
+    <label>Kodi yt me 6 shifra<input id="cmsMfaRecoveryCode" class="input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+    <button type="submit" class="btn primary">Dërgo linkun e rikuperimit</button>
+  </form>
+  <p id="cmsMfaRecoveryMessage" role="status"></p>
+  <button type="button" id="cmsMfaRecoveryClose" class="btn">Mbyll</button>
+</dialog>
 <div id="loginScreen" class="login-wrap">
   <div class="login-card">
     <div class="login-brand">
@@ -345,6 +371,12 @@ html[data-cms-theme=dark] :is(.logo,.login-logo,#glassBrandLogo){filter:brightne
       <label>Përsërit fjalëkalimin<input id="cmsConfirmPassword" class="input" type="password" autocomplete="new-password" minlength="10" required /></label>
       <button class="btn primary" type="submit">Ndrysho fjalëkalimin</button>
     </form>
+    <form id="cmsMfaForm" class="auth-form hidden">
+      <p class="auth-text">Shkruaj kodin e aplikacionit të verifikimit.</p>
+      <label id="cmsMfaFactorLabel" class="hidden">Aplikacioni <select id="cmsMfaFactor" class="select"></select></label>
+      <label>Kodi me 6 shifra<input id="cmsMfaCode" class="input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+      <button type="submit" class="btn primary">Verifiko</button><button type="button" id="cmsMfaCancel" class="auth-link">Kthehu te hyrja</button>
+    </form>
     <div id="loginError" class="auth-status" role="status" aria-live="polite"></div>
   </div>
 </div>
@@ -362,6 +394,7 @@ html[data-cms-theme=dark] :is(.logo,.login-logo,#glassBrandLogo){filter:brightne
       <button id="newContactBtn" class="btn primary" onclick="openContactModal()">+ Klient</button>
       <button id="adminOnlyUserBtn" class="btn secondary hidden" onclick="openUserModal()">+ Agjent</button>
       <button class="btn" onclick="exportCSV()">Eksporto CSV</button>
+      <button id="cmsMfaDesktop" class="btn hidden" type="button">Siguria 2FA</button>
       <button id="cmsPushToggle" class="btn hidden" type="button" aria-pressed="false">Aktivizo njoftimet</button>
       <button id="cmsInstallApp" class="btn hidden" type="button">Instalo app-in</button>
       <button class="btn danger" onclick="logout()">Dil</button>
@@ -421,6 +454,7 @@ html[data-cms-theme=dark] :is(.logo,.login-logo,#glassBrandLogo){filter:brightne
           <button type="button" data-glass-route="team" id="glassTeam"><span>Agjentët</span><span aria-hidden="true">›</span></button>
           <button type="button" id="glassExport"><span>Eksporto kontaktet</span><span aria-hidden="true">›</span></button>
           <button type="button" id="glassInstall"><span>Instalo aplikacionin</span><span aria-hidden="true">›</span></button>
+          <button type="button" id="cmsMfaMobile" class="hidden">Siguria 2FA</button>
           <button type="button" id="glassPushToggle" class="hidden" aria-pressed="false">Aktivizo njoftimet</button>
           <p class="small glass-push-status hidden" id="glassPushStatus" role="status" aria-live="polite"></p>
         </div>
@@ -812,7 +846,7 @@ let currentView = 'dashboard';
 let customFieldDraft = [];
 const cmsEl=id=>document.getElementById(id);
 function cmsPanel(view){
-  ['cmsLoginForm','cmsForgotForm','cmsNewPasswordForm'].forEach(id=>cmsEl(id).classList.toggle('hidden',id!==view));
+  ['cmsLoginForm','cmsForgotForm','cmsNewPasswordForm','cmsMfaForm'].forEach(id=>cmsEl(id).classList.toggle('hidden',id!==view));
 }
 function cmsMessage(message='',ok=false){
   cmsEl('loginError').classList.toggle('ok',ok);cmsEl('loginError').textContent=message;
@@ -835,6 +869,7 @@ cmsEl('cmsNewPasswordForm').addEventListener('submit',async e=>{
   if(!cmsRecovery||pass!==cmsEl('cmsConfirmPassword').value){cmsMessage('Fjalëkalimet nuk përputhen ose linku nuk është i vlefshëm.');return;}
   cmsFormBusy(form,true);
   try{
+    if(window.cmsMfaIntercept&&await window.cmsMfaIntercept('recover')){form.reset();return;}
     const {error}=await sb.auth.updateUser({password:pass});if(error)throw error;
     await sb.auth.signOut({scope:'global'});cmsRecovery=false;form.reset();cmsPanel('cmsLoginForm');
     cmsMessage('Fjalëkalimi u ndryshua. Hyr me fjalëkalimin e ri.',true);
@@ -1063,6 +1098,7 @@ async function bootstrapSession(){
     setBusy(false);
     return;
   }
+  if(window.cmsMfaIntercept&&await window.cmsMfaIntercept('login')){setBusy(false);return;}
   currentUser = authData.user;
   const { data:profile, error:profileError } = await sb
     .from('profiles')
@@ -1115,6 +1151,7 @@ async function login(){
 async function logout(){
   if(window.cmsRemovePushDevice)await window.cmsRemovePushDevice();
   await sb.auth.signOut();
+  window.cmsMfaReset?.();
   currentUser = null;
   currentProfile = null;
   users = [];
@@ -1365,6 +1402,7 @@ function initApp(){
   window.cmsGlassInit?.();
   if(window.cmsApplyRoute)window.cmsApplyRoute();
   if(window.cmsRefreshPush)window.cmsRefreshPush();
+  window.cmsMfaRefresh?.();
   buildTeamHead();
   enableTableResize(document.getElementById('contactsTable'));
   enableTableResize(document.getElementById('teamTable'));
@@ -1569,6 +1607,7 @@ function renderTeam(){
       <td>${isSelf ? '<span class="small">Përdoruesi yt</span>' : `
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn secondary" onclick="toggleUserActive('${u.id}', ${u.active===false})">${u.active===false ? 'Aktivizo' : 'Çaktivizo'}</button>
+          ${u.active&&u.role==='agent'&&window.cmsMfaReady?.()?`<button class="btn" onclick="cmsMfaOpenRecovery('${u.id}')">Rikupero 2FA</button>`:''}
           <button class="btn danger" onclick="openDeactivateUserModal('${u.id}')">Fshij</button>
         </div>`}</td>
     </tr>`;
@@ -2215,9 +2254,10 @@ sb.auth.onAuthStateChange((event,session)=>{
   if(session?.user&&!currentUser&&!cmsSessionBoot&&!cmsRecovery) setTimeout(()=>{if(!currentUser&&!cmsSessionBoot&&!cmsRecovery)bootstrapSession();},0);
 });
 if(cmsRecovery){cmsPanel('cmsNewPasswordForm');}
-else {cmsSessionBoot=true;bootstrapSession().finally(()=>{cmsSessionBoot=false;});}
+else {cmsSessionBoot=true;document.addEventListener('DOMContentLoaded',()=>bootstrapSession().finally(()=>{cmsSessionBoot=false;}),{once:true});}
 </script>
 
+<script src="/mfa-client.js" defer></script>
 <script src="/mobile-extras.js" defer></script>
 <script src="/daily-motivation.js" defer></script>
 <script src="/mobile-home.js" defer></script>

@@ -151,3 +151,10 @@ html[data-cms-theme=dark] .glass-client-type { color: #c6d7f0; background: #2636
 html[data-cms-theme=dark] .cms-glass-mounted .glass-motivation svg { color: #b2ccf8; }
 
 .cms-glass-mounted .glass-push-status{margin:0;padding:0 var(--cms-inset) var(--cms-inset)}
+.cms-mfa-dialog{color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;width:min(420px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+.cms-mfa-dialog::backdrop{background:#1018289e}
+.cms-mfa-dialog h2{font-size:18px;margin:0 0 8px}
+.cms-mfa-dialog p{font-size:14px;overflow-wrap:anywhere}
+.cms-mfa-dialog img{width:160px;margin:8px auto}
+.cms-mfa-dialog code{display:block;overflow-wrap:anywhere;margin:8px 0}
+.cms-mfa-dialog .btn{min-height:44px;margin-top:6px}
