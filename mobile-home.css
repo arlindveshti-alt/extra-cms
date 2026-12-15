@@ -103,3 +103,52 @@
 }
 
 .glass-fx-card .glass-fx-source-link{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #dce6f4;background:#f5f8ff;border-radius:12px;min-height:44px;padding:0 11px;margin:9px 0;text-decoration:none;font-size:13px;font-weight:660}.glass-fx-symbol{font-size:22px;color:#376c60;display:grid;place-items:center;width:39px;height:39px;background:#e5f4e7;border-radius:13px}
+
+@media(max-width:760px){
+ .cms-glass-mounted .glass-home{align-content:center;gap:clamp(15px,3dvh,28px);padding:max(22px,env(safe-area-inset-top)) 0 22px}
+ .cms-glass-mounted .glass-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;width:min(100%,385px)}
+ .cms-glass-mounted .glass-tile{min-height:clamp(52px,9dvh,65px);display:grid;grid-template-columns:38px minmax(0,1fr) 9px;justify-items:start;gap:10px;padding:7px 13px;border-radius:16px;text-align:left}
+ .glass-tile-label{align-self:center;font-size:14px;font-weight:690;letter-spacing:-.01em}
+ .glass-tile-icon{width:38px;height:38px;border-radius:12px}
+ .glass-tile-icon svg{width:20px;height:20px}
+ .glass-tile::after{content:"";width:7px;height:7px;transform:rotate(-45deg);border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;opacity:.44;justify-self:center}
+ .glass-tile:active{transform:scale(.988)}
+}
+.glass-theme-section{padding:11px 13px}
+.glass-theme-label{font-size:13px;font-weight:700;display:block;margin-bottom:8px}
+.glass-theme-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;background:#eef3fa;border:1px solid #e4ebf4;border-radius:12px;padding:3px}
+.glass-settings-block .glass-theme-picker button{justify-content:center;min-height:39px;border:0!important;border-radius:9px;padding:0 3px;text-align:center;color:#435778;font-size:12px;font-weight:630}
+.glass-settings-block .glass-theme-picker button[aria-pressed=true]{background:#fff;color:#294e9b;box-shadow:0 2px 8px #20345a1a}
+html[data-cms-theme=dark]{color-scheme:dark;--bg:#131a29;--card:#1d2738;--text:#eaf1fb;--muted:#aebed3;--line:#34465f;--blue:#4969a6;--soft:#26334b;--shadow:0 8px 32px #070d1a4d}
+html[data-cms-theme=dark] :is(.topbar,.btn:not(.danger):not(.secondary):not(.primary),.menu button:not(.active),.contacts-toolbar,.input,.inline-select,.select,.textarea,.table td,.table thead th,.table tr,.list-item,.modal,.modal-header-sticky,.modal-soft-section,.timeline-box,.metric-card,.pie-card,.pie::after,.login-card,.side-user,.pipeline-card,.pipeline-col,.agenda-day,.agenda-event,#agendaForm,#cmsInstallDialog,.glass-account,.glass-settings-block,.glass-inner-card){background:#1d2738;color:#eaf1fb;border-color:#34465f}
+html[data-cms-theme=dark] :is(.contacts-toolbar,.table td,.glass-settings-block button+button){border-color:#34465f}
+html[data-cms-theme=dark] :is(.login-wrap,.glass-note-form input,.glass-note-form textarea,.glass-fx-converter input,.glass-fx-converter select){background:#161f30;color:#eaf1fb;border-color:#34465f}
+html[data-cms-theme=dark] .btn.secondary{color:#c5d9ff;background:#2a3c5d;border-color:#4b6696}
+html[data-cms-theme=dark] .btn.danger{background:#38253a;color:#ffbbc9;border-color:#684258}
+html[data-cms-theme=dark] :is(.glass-item-meta,.glass-section-caption,.glass-account p,.glass-note-excerpt,.glass-settings-block button span[aria-hidden],.glass-kicker){color:#afc0d8}
+html[data-cms-theme=dark] :is(.glass-header h1,.glass-brand h1,.glass-note-contents summary,.glass-theme-label,.glass-note-form label,#glassFxResult){color:#eaf2ff}
+html[data-cms-theme=dark] :is(.glass-item-details,.glass-item-details summary,.glass-back,.glass-page-action,.glass-fx-card a){color:#a9c4fb}
+html[data-cms-theme=dark] :is(.glass-inline-action,.glass-note-actions button,.glass-fx-card .glass-fx-source-link){background:#263751;color:#c4d8fe;border-color:#455b80}
+html[data-cms-theme=dark] .glass-note-actions .glass-note-remove{background:#382539;color:#f8bdcb;border-color:#674359}
+html[data-cms-theme=dark] .glass-settings-block button{color:#e5eefc}
+html[data-cms-theme=dark] .glass-settings-block .glass-signout{color:#ffb2c4}
+html[data-cms-theme=dark] .glass-theme-picker{background:#121d30;border-color:#3a4c68}
+html[data-cms-theme=dark] .glass-settings-block .glass-theme-picker button[aria-pressed=true]{background:#3b5176;color:#fff}
+html[data-cms-theme=dark] .glass-account-icon{background:#2c3e61;color:#c3d2ef}
+html[data-cms-theme=dark] .glass-fx-symbol{background:#25413f;color:#b9ead7}
+@media(max-width:760px){
+ html[data-cms-theme=dark] #appScreen.cms-glass-mounted{background:#141d2c}
+ html[data-cms-theme=dark] #appScreen.cms-glass-mounted[data-glass-view="home"]{background:radial-gradient(ellipse at 6% 8%,#233858 0,transparent 56%),radial-gradient(ellipse at 92% 82%,#322b4c 0,transparent 47%),#131a29}
+ html[data-cms-theme=dark] #appScreen.cms-glass-mounted[data-glass-view="agenda"],html[data-cms-theme=dark] #appScreen.cms-glass-mounted[data-glass-view="followups"]{background:linear-gradient(148deg,#19283e,#1b2134 65%,#202e45)!important}
+ html[data-cms-theme=dark] .cms-glass-mounted .glass-tile{background:#273552c4;border-color:#ffffff26;box-shadow:inset 0 1px 0 #ffffff20,0 8px 20px #060b1928;color:#edf3ff}
+ html[data-cms-theme=dark] .cms-glass-mounted .glass-tile:active{background:#3c4d70}
+ html[data-cms-theme=dark] .glass-tile-icon{--glass-icon-bg:#334b78;color:#cfdeff}
+ html[data-cms-theme=dark] .glass-tile--followups .glass-tile-icon{--glass-icon-bg:#2b4c49;color:#bbebd9}
+ html[data-cms-theme=dark] .glass-tile--contacts .glass-tile-icon{--glass-icon-bg:#483763;color:#e1d1ff}
+ html[data-cms-theme=dark] .glass-tile--notes .glass-tile-icon{--glass-icon-bg:#51412c;color:#f0ddaf}
+ html[data-cms-theme=dark] .glass-tile--currency .glass-tile-icon{--glass-icon-bg:#334d3b;color:#c6e6cb}
+ html[data-cms-theme=dark] .glass-tile--settings .glass-tile-icon{--glass-icon-bg:#3b4963;color:#d1dcf0}
+ html[data-cms-theme=dark] .cms-glass-mounted .glass-header{background:#182436e8;border-color:#ffffff22}
+ html[data-cms-theme=dark] .cms-glass-mounted #agendaAccess,html[data-cms-theme=dark] .cms-glass-mounted #agendaView .agenda-day h3,html[data-cms-theme=dark] .cms-glass-mounted #agendaView .agenda-time{color:#a9c2eb}
+ html[data-cms-theme=dark] .cms-glass-mounted .glass-inner-card,html[data-cms-theme=dark] .cms-glass-mounted #agendaView .agenda-event{background:#24314bdf;border-color:#ffffff25}
+}

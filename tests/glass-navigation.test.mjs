@@ -45,6 +45,16 @@ for(const [i,id] of ['agenda','followups','contacts','notes','currency','setting
     assert.equal(ui.$('glassNotesList').querySelectorAll('iframe').length,0);
     assert.equal(ui.$('glassNotesList').querySelector('details').open,false);
   }
+  if(id==='settings'){
+    const dark=ui.w.document.querySelector('[data-cms-theme-choice="dark"]');
+    const light=ui.w.document.querySelector('[data-cms-theme-choice="light"]');
+    dark.click();
+    assert.equal(ui.w.document.documentElement.dataset.cmsTheme,'dark');
+    assert.equal(dark.getAttribute('aria-pressed'),'true');
+    assert.equal(ui.w.localStorage.getItem('extra-cms-ui-theme-v1'),'dark');
+    light.click();
+    assert.equal(ui.w.document.documentElement.dataset.cmsTheme,'light');
+  }
   if(id==='currency'){
     assert.equal(ui.w.document.querySelector('.glass-fx-source-link').getAttribute('href'),'https://iliria98.com/');
     ui.$('glassFxAmount').value='10';
@@ -70,4 +80,4 @@ const desktop=create(live,{mobile:false});await tick(100);assert.equal(visible(d
 const deep=create(live,{start:'#agenda'});await tick(100);assert.equal(visible(deep,'agendaView'),true);deep.$('glassBack').click();await tick();assert.equal(visible(deep,'homeView'),true);deep.close();
 assert.match(css,/grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
 assert.match(css,/prefers-reduced-motion/);
-console.log('PASS: 6 glass routes, collapsed Agenda and Follow-up details, safe note save, official link and local conversion, animated back and browser back, reduced motion and desktop.');
+console.log('PASS: 6 glass routes, collapsed Agenda and Follow-up details, safe note save, official link and local conversion, persisted theme, animated back and browser back, reduced motion and desktop.');

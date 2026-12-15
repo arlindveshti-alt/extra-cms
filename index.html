@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <link rel="stylesheet" href="/mobile-home.css" />
+<script src="/mobile-theme.js"></script>
 <meta name="theme-color" content="#f7f8fb" />
 <link rel="manifest" href="/manifest.webmanifest" />
 <link rel="apple-touch-icon" href="/icons/extra-192.png" />
@@ -366,6 +367,14 @@ img{display:block;max-width:100%}
       </section>
       <section id="settingsView" class="glass-settings hidden">
         <div class="glass-account"><div class="glass-account-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.1" cy="8.1" r="3.3"/><path d="M3.8 20v-2a4.8 4.8 0 0 1 4.8-4.7h3a4.8 4.8 0 0 1 4.8 4.7v2M17 5.2a3.2 3.2 0 0 1 0 6.1m1.7 2.8a3.9 3.9 0 0 1 1.8 3.3V20"/></svg></div><div><strong id="glassAccountName"></strong><p id="glassAccountRole"></p></div></div>
+        <div class="glass-settings-block glass-theme-section">
+          <span class="glass-theme-label" id="glassThemeLabel">Pamja</span>
+          <div class="glass-theme-picker" aria-labelledby="glassThemeLabel" role="group">
+            <button type="button" data-cms-theme-choice="light" aria-pressed="false">Light</button>
+            <button type="button" data-cms-theme-choice="dark" aria-pressed="false">Dark</button>
+            <button type="button" data-cms-theme-choice="system" aria-pressed="false">Automatike</button>
+          </div>
+        </div>
         <div class="glass-settings-block">
           <button type="button" data-glass-route="dashboard"><span>Përmbledhje</span><span aria-hidden="true">›</span></button>
           <button type="button" data-glass-route="team" id="glassTeam"><span>Agjentët</span><span aria-hidden="true">›</span></button>
