@@ -212,6 +212,7 @@ img{display:block;max-width:100%}
 .agenda-event{border-top:1px solid #e2e8f0;padding:10px 0;display:grid;grid-template-columns:118px 1fr auto;gap:8px;align-items:start}
 .agenda-event h4{margin:0 0 4px;overflow-wrap:anywhere}
 .agenda-event p{white-space:pre-wrap;overflow-wrap:anywhere}
+.agenda-task{display:inline-block;margin-bottom:5px;padding:2px 7px;border-radius:12px;background:#eef2ff;color:#3730a3;font-size:.78rem;font-weight:700}.agenda-task-done{background:#ecfdf5;color:#065f46}
 .agenda-time{font-variant-numeric:tabular-nums;font-weight:700}
 @media(max-width:650px){.agenda-fields{grid-template-columns:1fr}.agenda-event{grid-template-columns:1fr}.agenda-controls label{flex:1 1 115px}.agenda-controls .input,.agenda-controls .select{width:100%}}
 </style>
@@ -378,6 +379,8 @@ img{display:block;max-width:100%}
         <form id="agendaForm" class="hidden">
           <h3 id="agendaFormTitle">Aktivitet i ri</h3>
           <div class="agenda-fields">
+            <label id="agendaAssignLabel" class="hidden">Për <select id="agendaAssign" class="select"></select></label>
+            <label>Tipi <select id="agendaKind" class="select"><option value="event">Aktivitet</option><option value="task">Detyrë</option></select></label>
             <label class="agenda-wide">Titulli <input id="agendaTitle" class="input" maxlength="140" required></label>
             <label>Data <input id="agendaDate" class="input" type="date" required></label>
             <label>Ora e nisjes <input id="agendaStart" class="input" type="time" required></label>
@@ -918,13 +921,13 @@ function agendaOpen(){
   if(agenda.session!==currentUser.id){agendaReset();agenda.session=currentUser.id;}
   if(!ag('agendaDay').value)ag('agendaDay').value=agendaTodayISO();
   const admin=isAdmin();
-  ag('agendaAdd').classList.toggle('hidden',admin);
+  ag('agendaAdd').classList.remove('hidden');
   ag('agendaOwnerLabel').classList.toggle('hidden',!admin);
-  ag('agendaAccess').textContent=admin?'Pamje private për administratorin. Zgjidh një agjent.':'Ora lokale e Tiranës. Vetëm ti dhe administratori mund ta shihni.';
+  ag('agendaAccess').textContent=admin?'Shih agjendën tënde ose të një agjenti. Mund të krijosh aktivitete për vete dhe detyra për agjentët.':'Ora lokale e Tiranës. Vetëm ti dhe administratori mund ta shihni.';
   const select=ag('agendaOwner');
   if(admin){
     const previous=select.value;
-    select.replaceChildren(new Option('Zgjidh një agjent',''));
+    select.replaceChildren(new Option('Agjenda ime',currentUser.id));
     getUsers().filter(u=>u.role==='agent').forEach(u=>select.add(new Option((u.name||u.email)+(u.active===false?' (joaktiv)':''),u.id)));
     if([...select.options].some(x=>x.value===previous))select.value=previous;
   }
@@ -940,7 +943,7 @@ async function agendaLoad(){
   if(!owner){status.textContent=ag('agendaOwner').options.length>1?'Zgjidh një agjent për të parë agjendën.':'Nuk ka ende agjentë të regjistruar.';return;}
   status.textContent='Po ngarkohet agjenda…';
   try{
-    const {data,error}=await sb.from('agenda_events').select('id,event_date,start_time,end_time,title,location,notes').eq('owner_id',owner)
+    const {data,error}=await sb.from('agenda_events').select('id,owner_id,created_by,kind,completed_at,event_date,start_time,end_time,title,location,notes').eq('owner_id',owner)
       .gte('event_date',dates[0]).lte('event_date',dates[dates.length-1]).order('event_date').order('start_time').order('id');
     if(seq!==agenda.seq||actor!==currentUser?.id)return;
     if(error)throw error;
@@ -954,25 +957,46 @@ async function agendaLoad(){
         const box=agendaNode('article','agenda-event');
         box.append(agendaNode('div','agenda-time',row.start_time.slice(0,5)+(row.end_time?'–'+row.end_time.slice(0,5):'')));
         const details=agendaNode('div');details.append(agendaNode('h4',null,row.title));
+        if(row.kind==='task'){
+          const assigned=row.created_by!==row.owner_id;
+          details.append(agendaNode('span','agenda-task'+(row.completed_at?' agenda-task-done':''),(row.completed_at?'E kryer':'Detyrë në pritje')+(assigned?' · E caktuar':'') ));
+        }
         if(row.location)details.append(agendaNode('p','small',row.location));
         if(row.notes)details.append(agendaNode('p',null,row.notes));
         box.append(details);
-        if(!admin){
-          const controls=agendaNode('div','agenda-actions');
+        const controls=agendaNode('div','agenda-actions');
+        if(row.kind==='task'&&row.owner_id===actor){
+          const done=agendaNode('button','btn',row.completed_at?'Rihap':'Shëno të kryer');done.type='button';done.onclick=()=>agendaComplete(row,done);controls.append(done);
+        }
+        if(row.created_by===actor){
           const edit=agendaNode('button','btn','Ndrysho');edit.type='button';edit.onclick=()=>agendaEdit(row);
           const remove=agendaNode('button','btn','Fshi');remove.type='button';remove.onclick=()=>agendaDelete(row);
-          controls.append(edit,remove);box.append(controls);
+          controls.append(edit,remove);
         }
+        if(controls.childElementCount)box.append(controls);
         day.append(box);
       }
       list.append(day);
     }
   }catch(e){if(seq===agenda.seq&&actor===currentUser?.id)status.textContent='Agjenda nuk u ngarkua. Rifresko faqen dhe provo përsëri.';}
 }
+function agendaSyncKind(){
+  const requiredTask=isAdmin()&&ag('agendaAssign').value!==currentUser?.id;
+  if(requiredTask)ag('agendaKind').value='task';
+  ag('agendaKind').disabled=requiredTask;
+}
 function agendaEdit(row){
-  if(!currentUser||isAdmin()||agenda.saving)return;
+  if(!currentUser||agenda.saving||(row&&row.created_by!==currentUser.id))return;
   agenda.editing=row?.id??null;
   ag('agendaForm').reset();ag('agendaForm').classList.remove('hidden');
+  const assigned=ag('agendaAssign');
+  ag('agendaAssignLabel').classList.toggle('hidden',!isAdmin());
+  assigned.replaceChildren(new Option('Veten',currentUser.id));
+  if(isAdmin())getUsers().filter(u=>u.role==='agent'&&(u.active!==false||u.id===row?.owner_id)).forEach(u=>assigned.add(new Option(u.name||u.email,u.id)));
+  const target=row?.owner_id||(isAdmin()?ag('agendaOwner').value:currentUser.id);
+  if([...assigned.options].some(o=>o.value===target))assigned.value=target;
+  ag('agendaKind').value=row?.kind||'event';
+  agendaSyncKind();
   ag('agendaFormError').textContent='';ag('agendaFormTitle').textContent=row?'Ndrysho aktivitetin':'Aktivitet i ri';
   ag('agendaTitle').value=row?.title||'';ag('agendaDate').value=row?.event_date||ag('agendaDay').value;
   ag('agendaStart').value=row?.start_time?.slice(0,5)||'';ag('agendaEnd').value=row?.end_time?.slice(0,5)||'';
@@ -983,31 +1007,46 @@ function agendaClose(){
   ag('agendaForm').reset();ag('agendaForm').classList.add('hidden');agenda.editing=null;
 }
 async function agendaSave(event){
-  event.preventDefault();if(!currentUser||isAdmin()||agenda.saving)return;
-  const owner=currentUser.id;const start=ag('agendaStart').value;const end=ag('agendaEnd').value;
+  event.preventDefault();if(!currentUser||agenda.saving)return;
+  const actor=currentUser.id;
+  const owner=isAdmin()?ag('agendaAssign').value:actor;
+  const kind=owner!==actor?'task':ag('agendaKind').value;const start=ag('agendaStart').value;const end=ag('agendaEnd').value;
   const title=ag('agendaTitle').value.trim();const date=ag('agendaDate').value;
   if(!title||!date||!start||(end&&end<=start)){
     ag('agendaFormError').textContent='Plotëso titullin, datën dhe orën; ora e mbarimit duhet të jetë pas nisjes.';return;
   }
-  const payload={owner_id:owner,title,event_date:date,start_time:start,end_time:end||null,location:ag('agendaPlace').value.trim()||null,notes:ag('agendaNotes').value.trim()||null};
+  const payload={owner_id:owner,kind,title,event_date:date,start_time:start,end_time:end||null,location:ag('agendaPlace').value.trim()||null,notes:ag('agendaNotes').value.trim()||null};
   agenda.saving=true;ag('agendaSave').disabled=true;ag('agendaFormError').textContent='';
   try{
     const base=sb.from('agenda_events');
-    const request=agenda.editing?base.update(payload).eq('id',agenda.editing).eq('owner_id',owner):base.insert(payload);
+    const request=agenda.editing?base.update(payload).eq('id',agenda.editing).eq('created_by',actor):base.insert(payload);
     const {error}=await request.select('id').single();if(error)throw error;
-    if(owner===currentUser?.id){agendaClose();ag('agendaDay').value=date;await agendaLoad();}
-  }catch(e){if(owner===currentUser?.id)ag('agendaFormError').textContent='Aktiviteti nuk u ruajt. Provo përsëri.';}
+    if(actor===currentUser?.id){agendaClose();ag('agendaDay').value=date;if(isAdmin())ag('agendaOwner').value=owner;await agendaLoad();}
+  }catch(e){if(actor===currentUser?.id)ag('agendaFormError').textContent='Aktiviteti nuk u ruajt. Provo përsëri.';}
   finally{agenda.saving=false;ag('agendaSave').disabled=false;}
 }
 async function agendaDelete(row){
-  if(!currentUser||isAdmin()||!confirm('Ta fshij këtë aktivitet nga agjenda?'))return;
+  if(!currentUser||row.created_by!==currentUser.id||!confirm('Ta fshij këtë aktivitet nga agjenda?'))return;
   const owner=currentUser.id;
-  const {error}=await sb.from('agenda_events').delete().eq('id',row.id).eq('owner_id',owner);
+  const {error}=await sb.from('agenda_events').delete().eq('id',row.id).eq('created_by',owner);
   if(owner!==currentUser?.id)return;
   if(error){ag('agendaStatus').textContent='Aktiviteti nuk u fshi.';return;}
   if(agenda.editing===row.id)agendaClose();
   await agendaLoad();
 }
+async function agendaComplete(row,btn){
+  const actor=currentUser?.id;
+  if(!actor||row.owner_id!==actor||row.kind!=='task')return;
+  btn.disabled=true;
+  try{
+    const {error}=await sb.rpc('set_agenda_task_done',{target_id:row.id,done:!row.completed_at});
+    if(error)throw error;
+    if(actor===currentUser?.id)await agendaLoad();
+  }catch(e){
+    if(actor===currentUser?.id)ag('agendaStatus').textContent='Statusi i detyrës nuk u ndryshua.';
+  }finally{btn.disabled=false;}
+}
+ag('agendaAssign').addEventListener('change',agendaSyncKind);
 for(const id of ['agendaDay','agendaMode','agendaOwner'])ag(id).addEventListener('change',agendaLoad);
 ag('agendaToday').onclick=()=>{ag('agendaDay').value=agendaTodayISO();agendaLoad();};
 const agendaMove=direction=>{ag('agendaDay').value=agendaShift(ag('agendaDay').value||agendaTodayISO(),direction*(ag('agendaMode').value==='week'?7:1));agendaLoad();};
