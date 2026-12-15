@@ -467,6 +467,30 @@ html[data-cms-theme=dark] .glass-fx-symbol{background:#25413f;color:#b9ead7}
   apply();
   document.addEventListener('DOMContentLoaded',apply,{once:true});
 })();</script>
+<style>
+.logo{height:52px}.login-logo{width:min(205px,100%)}
+html[data-cms-theme=dark] :is(.logo,.login-logo,#glassBrandLogo){filter:brightness(0) invert(1)}
+#quickFollowAdd{margin-bottom:8px}
+#quickFollowStatus:not(:empty){margin:0 0 10px}
+#quickFollowStatus:empty,.quick-follow-matches:empty{display:none}
+.quick-follow-form{display:grid;gap:8px;max-width:580px;margin-bottom:14px;padding:14px}
+.quick-follow-form label{display:grid;gap:5px;font-size:.84rem;font-weight:600}
+.quick-follow-form .input,.quick-follow-form .textarea{width:100%;min-width:0}
+.quick-follow-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:7px}
+.quick-follow-matches{display:grid;gap:4px}
+.quick-follow-matches button{background:var(--soft);color:var(--text);border:1px solid var(--line);border-radius:10px;min-height:44px;text-align:left;padding:7px 10px;overflow-wrap:anywhere;cursor:pointer;font:inherit}
+#clientCards{display:none}
+@media(max-width:760px){
+ .logo{height:35px}.login-logo{width:min(190px,100%)}
+ .glass-brand #glassBrandLogo{width:min(164px,57vw);height:64px;border-radius:0;box-shadow:none}
+ .cms-glass-mounted #contactsView .table-wrap{display:none}
+ .cms-glass-mounted #clientCards{display:grid;gap:8px}
+ .client-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 9px;align-items:start;padding:12px;min-width:0}
+ .client-card .badge{white-space:normal;max-width:130px;text-align:center}
+ .client-card .glass-item-meta{min-width:0;overflow-wrap:anywhere;margin:0;align-self:center}
+ .client-card .btn{min-height:38px;font-size:.8rem}
+}
+</style>
 </head>
 <body>
 
@@ -528,7 +552,7 @@ html[data-cms-theme=dark] .glass-fx-symbol{background:#25413f;color:#b9ead7}
       <div class="menu mobile-scroll">
         <button class="active" onclick="setView('dashboard', this)">Dashboard</button>
         <button onclick="setView('contacts', this)">Kontaktet</button>
-        <button onclick="setView('followups', this)">Ndjekjet</button>
+        <button onclick="setView('followups', this)">Follow up</button>
         <button onclick="setView('agenda', this)">Agjenda</button>
         <button id="adminOnlyTeamBtn" class="hidden" onclick="setView('team', this)">Agjentët</button>
       </div>
@@ -544,7 +568,7 @@ html[data-cms-theme=dark] .glass-fx-symbol{background:#25413f;color:#b9ead7}
         <div class="glass-brand"><img src="/icons/extra-192.png" id="glassBrandLogo" alt="" width="48" height="28"><h1 id="glassHomeTitle" tabindex="-1">EXTRA CMS</h1></div>
         <nav class="glass-grid" id="glassHomeGrid" aria-label="Menuja kryesore">
           <button type="button" class="glass-tile glass-tile--agenda" data-glass-route="agenda"><span class="glass-tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.6" y="5" width="16.8" height="15.1" rx="3"/><path d="M3.8 9.2h16.4M8.1 3v4.2M15.9 3v4.2M8 13h2M14 13h2M8 16.5h2"/></svg></span><span class="glass-tile-label">Agjenda</span></button>
-<button type="button" class="glass-tile glass-tile--followups" data-glass-route="followups"><span class="glass-tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.7"/><path d="M12 7.8v4.4l3.3 2M4.7 4.8l-1.4 2.4"/></svg></span><span class="glass-tile-label">Ndjekjet</span></button>
+<button type="button" class="glass-tile glass-tile--followups" data-glass-route="followups"><span class="glass-tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.7"/><path d="M12 7.8v4.4l3.3 2M4.7 4.8l-1.4 2.4"/></svg></span><span class="glass-tile-label">Follow up</span></button>
 <button type="button" class="glass-tile glass-tile--contacts" data-glass-route="contacts"><span class="glass-tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.1" cy="8.1" r="3.3"/><path d="M3.8 20v-2a4.8 4.8 0 0 1 4.8-4.7h3a4.8 4.8 0 0 1 4.8 4.7v2M17 5.2a3.2 3.2 0 0 1 0 6.1m1.7 2.8a3.9 3.9 0 0 1 1.8 3.3V20"/></svg></span><span class="glass-tile-label">Klientët</span></button>
 <button type="button" class="glass-tile glass-tile--notes" data-glass-route="notes"><span class="glass-tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.8h9l3.5 3.5v11.5a1.8 1.8 0 0 1-1.8 1.8H7A1.8 1.8 0 0 1 5.2 19V5.6A1.8 1.8 0 0 1 7 3.8m7.6.3v3.8h3.6M8.7 12h6.6m-6.6 4h6.6"/></svg></span><span class="glass-tile-label">Shënime</span></button>
           <button type="button" class="glass-tile glass-tile--currency" data-glass-route="currency"><span class="glass-tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15m-4-4 4 4-4 4m5 4H5m4-4-4 4 4 4"/></svg></span><span class="glass-tile-label">Këmbim</span></button>
@@ -609,7 +633,7 @@ html[data-cms-theme=dark] .glass-fx-symbol{background:#25413f;color:#b9ead7}
             <div class="pies" id="pies"></div>
           </div>
           <div class="panel card">
-            <div class="label">Ndjekje të afërta</div>
+            <div class="label">Follow up të afërta</div>
             <div style="font-weight:800;margin:4px 0 14px">Sot dhe të vonuara</div>
             <div id="upcomingList" class="list"></div>
             <div id="followupStats" class="metric-grid"></div>
@@ -642,7 +666,7 @@ html[data-cms-theme=dark] .glass-fx-symbol{background:#25413f;color:#b9ead7}
               <option value="updated_asc">Rendit: Më të vjetrat</option>
               <option value="name_asc">Rendit: Emri A-Z</option>
               <option value="name_desc">Rendit: Emri Z-A</option>
-              <option value="followup_asc">Rendit: Ndjekja më afër</option>
+              <option value="followup_asc">Rendit: Follow up më i afërt</option>
               <option value="priority_desc">Rendit: Prioriteti</option>
               <option value="status_asc">Rendit: Statusi</option>
             </select>
@@ -654,6 +678,7 @@ html[data-cms-theme=dark] .glass-fx-symbol{background:#25413f;color:#b9ead7}
             <tbody id="contactsBody"></tbody>
           </table>
         </div>
+        <div id="clientCards"></div>
       </section>
 
       <section id="pipelineView" class="hidden">
@@ -674,7 +699,7 @@ html[data-cms-theme=dark] .glass-fx-symbol{background:#25413f;color:#b9ead7}
         <div class="toolbar" style="margin-bottom:14px">
           <div>
             <div class="label">Menaxhimi</div>
-            <div class="glass-inner-heading" style="font-weight:800;margin-top:4px">Ndjekjet e klientëve</div>
+            <div class="glass-inner-heading" style="font-weight:800;margin-top:4px">Follow up</div>
           </div>
           <select id="followupSort" class="select" style="max-width:240px" onchange="renderFollowups()">
             <option value="date_asc">Rendit: Data më e afërt</option>
@@ -682,6 +707,18 @@ html[data-cms-theme=dark] .glass-fx-symbol{background:#25413f;color:#b9ead7}
             <option value="name_asc">Rendit: Emri A-Z</option>
           </select>
         </div>
+        <button type="button" id="quickFollowAdd" class="btn primary hidden" aria-controls="quickFollowForm" aria-expanded="false">+ Shto follow up</button>
+        <p id="quickFollowStatus" class="small" role="status" aria-live="polite"></p>
+        <form id="quickFollowForm" class="glass-inner-card quick-follow-form hidden">
+          <label for="quickFollowName">Klienti</label>
+          <input id="quickFollowName" class="input" type="text" maxlength="120" autocomplete="off" placeholder="Fillo të shkruash emrin" aria-controls="quickFollowMatches" required>
+          <div id="quickFollowMatches" class="quick-follow-matches" aria-label="Klientët që përputhen"></div>
+          <div class="small">Nëse klienti nuk është në listë, shtohet kur ruan follow up.</div>
+          <label id="quickFollowPhoneRow">Telefon (opsional)<input id="quickFollowPhone" class="input" type="tel" maxlength="40" autocomplete="off"></label>
+          <label>Data<input id="quickFollowDate" class="input" type="date" required></label>
+          <label>Shënim (opsional)<textarea id="quickFollowNote" class="textarea" rows="2" maxlength="1000"></textarea></label>
+          <div class="quick-follow-actions"><button id="quickFollowCancel" class="btn" type="button">Anulo</button><button id="quickFollowSave" class="btn primary" type="submit">Ruaj</button></div>
+        </form>
         <div id="followupsList" class="list"></div>
       </section>
 
@@ -814,7 +851,7 @@ html[data-cms-theme=dark] .glass-fx-symbol{background:#25413f;color:#b9ead7}
         </select>
       </div>
       <div class="field-group">
-        <div class="field-label">Data e ndjekjes</div>
+        <div class="field-label">Data e follow up</div>
         <input id="c_followup" class="input" type="date">
       </div>
       <div class="field-group">
@@ -826,7 +863,7 @@ html[data-cms-theme=dark] .glass-fx-symbol{background:#25413f;color:#b9ead7}
         <textarea id="c_notes" class="textarea" placeholder="Shkruaj shënime" style="height:100px"></textarea>
       </div>
       <div class="field-group" style="grid-column:1/-1">
-        <div class="field-label">Shënim i ndjekjes</div>
+        <div class="field-label">Shënim i follow up</div>
         <textarea id="c_followupNote" class="textarea" placeholder="Shkruaj shënimin e ndjekjes" style="height:84px"></textarea>
       </div>
     </div></div>
@@ -851,7 +888,7 @@ html[data-cms-theme=dark] .glass-fx-symbol{background:#25413f;color:#b9ead7}
 
     <div class="modal-soft-section"><div class="section-title">
       <div>
-        <div class="label">Ndjekje</div>
+        <div class="label">Follow up</div>
         <div style="font-weight:800;margin-top:4px">Statusi dhe planifikimi</div>
       </div>
     </div>
@@ -1002,7 +1039,7 @@ const teamColumns = [
   { key:'email', label:'Email', width:240 },
   { key:'role', label:'Roli', width:120 },
   { key:'contacts', label:'Kontakte', width:110 },
-  { key:'overdue', label:'Ndjekje në vonesë', width:150 },
+  { key:'overdue', label:'Follow up në vonesë', width:150 },
   { key:'actions', label:'Veprime', width:220 },
 ];
 
@@ -1503,6 +1540,7 @@ function initApp(){
   enableTableResize(document.getElementById('teamTable'));
 }
 function renderAll(){
+  window.cmsQuickFollowRender?.();
   renderDashboard();
   buildContactsHead();
   renderContacts();
@@ -1561,7 +1599,7 @@ function renderDashboard(){
     {title:'Total kontakte', value:total, note:canSeeTeamWork() ? 'Kontaktet e ekipit' : 'Portofoli yt'},
     {title:'Klientë VIP', value:vipCount, note:'Kontakte me prioritet të lartë'},
     {title:'Në negocim', value:negotiationCount, note:'Mundësi aktive'},
-    {title:'Ndjekje në vonesë', value:overdueCount, note:'Duhet veprim sot'}
+    {title:'Follow up në vonesë', value:overdueCount, note:'Duhet veprim sot'}
   ].map(k => `<div class="card"><div class="label">${k.title}</div><div class="kpi">${k.value}</div><div class="kpi-note">${k.note}</div></div>`).join('');
 
   const pct = (n) => total ? Math.round((n/total)*100) : 0;
@@ -1617,6 +1655,7 @@ function getCustomValue(contact, sourceName){
 }
 function renderContacts(){
   const data = filteredContacts();
+  window.cmsQuickClientCards?.(data);
   const customCols = getCustomColumns(data);
   const colspan = 9 + customCols.length;
   const rows = data.map(c => {
@@ -1670,7 +1709,7 @@ function renderFollowups(){
         ${actions}
       </div>
     </article>`;
-  }).join('') : '<div class="empty">S’ka ndjekje.</div>';
+  }).join('') : '<div class="empty">S’ka follow up.</div>';
 }
 function buildTeamHead(){
   const widths = JSON.parse(localStorage.getItem(DB_KEYS.widths) || '{}');
@@ -2158,13 +2197,13 @@ async function confirmDeactivateUser(action){
 async function markFollowupCompleted(id){
   if(isManager())return;
   const { data, error } = await sb.from('followups').update({ status:'e_kryer', completed:true, completed_at:new Date().toISOString() }).eq('id', Number(id)).select().single();
-  if(error){ alert('Gabim gjatë ruajtjes së ndjekjes.'); return; }
+  if(error){ alert('Gabim gjatë ruajtjes së follow up.'); return; }
   const mf = mapFollowup(data); const i = followups.findIndex(f=>f.id===id); if(i>-1) followups[i]=mf; renderAll();
 }
 async function markFollowupPending(id){
   if(isManager())return;
   const { data, error } = await sb.from('followups').update({ status:'në_pritje', completed:false, completed_at:null }).eq('id', Number(id)).select().single();
-  if(error){ alert('Gabim gjatë ruajtjes së ndjekjes.'); return; }
+  if(error){ alert('Gabim gjatë ruajtjes së follow up.'); return; }
   const mf = mapFollowup(data); const i = followups.findIndex(f=>f.id===id); if(i>-1) followups[i]=mf; renderAll();
 }
 const PIPELINE_STAGES = [
@@ -2465,7 +2504,7 @@ else {cmsSessionBoot=true;bootstrapSession().finally(()=>{cmsSessionBoot=false;}
   const $=id=>document.getElementById(id);
   const mq=matchMedia('(min-width: 0px)');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const labels={home:'EXTRA CMS',contacts:'Klientët',followups:'Ndjekjet',agenda:'Agjenda',settings:'Cilësime',dashboard:'Përmbledhje',team:'Agjentët',pipeline:'Pipeline',notes:'Shënime',currency:'Këmbim valutor'};
+  const labels={home:'EXTRA CMS',contacts:'Klientët',followups:'Follow up',agenda:'Agjenda',settings:'Cilësime',dashboard:'Përmbledhje',team:'Agjentët',pipeline:'Pipeline',notes:'Shënime',currency:'Këmbim valutor'};
   const back=$('glassBack'),title=$('glassPageTitle'),action=$('glassPageAction');
   let actor=null,serial=0,pathKey='',lastTile=null,animations=[];
   function valid(view){return Object.hasOwn(labels,view)&&(view!=='team'||isAdmin());}
@@ -2580,5 +2619,116 @@ else {cmsSessionBoot=true;bootstrapSession().finally(()=>{cmsSessionBoot=false;}
   window.cmsGlassInit();
 })();</script>
 
+<script>(() => {
+  const $=id=>document.getElementById(id);
+  const form=$('quickFollowForm'), name=$('quickFollowName'), phone=$('quickFollowPhone');
+  const results=$('quickFollowMatches'), feedback=$('quickFollowStatus'), save=$('quickFollowSave');
+  const demo=document.documentElement.dataset.cmsDemo==='glass';
+  const demoKey='extra-cms-quick-follow-demo-v1';
+  const fold=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' ');
+  const digits=s=>String(s||'').replace(/\D/g,'');
+  let picked=null,busy=false,restored=false;
+  function notify(text){feedback.textContent=text;}
+  function close(){
+    form.classList.add('hidden');$('quickFollowAdd').setAttribute('aria-expanded','false');
+  }
+  function allowed(){return !!currentUser?.id && !!currentProfile && currentProfile.active!==false && !isManager();}
+  function options(){return allowed() ? visibleContacts().filter(c=>isAdmin()||c.ownerId===currentUser.id) : [];}
+  function matches(){
+    results.replaceChildren();
+    $('quickFollowPhoneRow').classList.toggle('hidden',!!picked);
+    const term=fold(name.value), num=digits(name.value);
+    if(!term||picked)return;
+    const hits=options().filter(c=>term.split(' ').every(word=>fold(c.name).split(' ').some(part=>part.startsWith(word)))||(num&&/^[\d+ ()-]+$/.test(term)&&digits(c.phone).includes(num))).slice(0,8);
+    for(const c of hits){
+      const b=document.createElement('button');b.type='button';
+      b.textContent=[c.name,c.phone,isAdmin()?userById(c.ownerId)?.name:null].filter(Boolean).join(' · ');
+      b.onclick=()=>{picked=c.id;name.value=c.name;phone.value='';matches();notify('Klienti u zgjodh.');$('quickFollowDate').focus();};
+      results.append(b);
+    }
+  }
+  $('quickFollowAdd').onclick=()=>{
+    if(!allowed()||busy)return;
+    if(!form.classList.contains('hidden')){close();return;}
+    form.reset();picked=null;notify('');matches();
+    const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Tirane',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+    $('quickFollowDate').value=parts.year+'-'+parts.month+'-'+parts.day;form.classList.remove('hidden');
+    $('quickFollowAdd').setAttribute('aria-expanded','true');name.focus();
+  };
+  $('quickFollowCancel').onclick=()=>{if(!busy){close();notify('');$('quickFollowAdd').focus();}};
+  name.oninput=()=>{picked=null;notify('');matches();};
+  phone.oninput=()=>notify('');
+  function storeRow(list,row){const index=list.findIndex(r=>r.id===row.id);if(index<0)list.unshift(row);else list[index]=row;}
+  function demoRows(){
+    try { const d=JSON.parse(localStorage.getItem(demoKey)||'{}'); return {customers:Array.isArray(d.customers)?d.customers:[],actions:Array.isArray(d.actions)?d.actions:[]}; }
+    catch{return {customers:[],actions:[]};}
+  }
+  function persistDemo(contact,due,note){
+    const state=demoRows();
+    const follow={id:crypto.randomUUID(),contactId:contact.id,userId:contact.ownerId,dueDate:due,note,status:'në_pritje',completed:false,createdAt:Date.now()};
+    if(!contacts.some(c=>c.id===contact.id))state.customers.unshift(contact);
+    state.actions.unshift(follow);
+    localStorage.setItem(demoKey,JSON.stringify(state));
+    return follow;
+  }
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    if(!allowed()||busy||!form.reportValidity())return;
+    const clientName=name.value.trim().replace(/\s+/g,' '), clientPhone=phone.value.trim();
+    const due=$('quickFollowDate').value,note=$('quickFollowNote').value.trim(), actor=currentUser.id;
+    if(!clientName||!due)return;
+    if(clientPhone&&(!/^[+\d ()-]+$/.test(clientPhone)||digits(clientPhone).length<6)){notify('Shkruaj një numër telefoni të vlefshëm.');return;}
+    let selected=options().find(c=>c.id===picked);
+    if(picked&&!selected){picked=null;matches();notify('Klienti nuk është më i disponueshëm.');return;}
+    if(!selected){
+      const duplicates=options().filter(c=>clientPhone ? digits(c.phone)===digits(clientPhone) : fold(c.name)===fold(clientName));
+      if(duplicates.length>1){notify('Ka disa klientë me këto të dhëna. Zgjidh nga sugjerimet.');name.focus();return;}
+      if(duplicates.length===1)selected=duplicates[0];
+    }
+    busy=true;save.disabled=true;$('quickFollowCancel').disabled=true;notify('');
+    try{
+      let contact,follow;
+      if(demo){
+        contact=selected||mapContact({id:crypto.randomUUID(),owner_id:actor,full_name:clientName,phone:clientPhone,status:'i_ri',client_type:'bleres'});
+        follow=persistDemo(contact,due,note);
+      }else{
+        const {data,error}=await sb.rpc('cms_create_quick_followup',{p_contact_id:selected?Number(selected.id):null,p_name:clientName,p_phone:clientPhone,p_due:due,p_note:note});
+        if(error)throw error;
+        contact=mapContact(data.contact);follow=mapFollowup(data.followup);
+      }
+      if(currentUser?.id!==actor)return;
+      storeRow(contacts,contact);storeRow(followups,follow);
+      close();renderAll();notify(selected?'Follow up u ruajt.':'Klienti dhe follow up u ruajtën.');
+      $('quickFollowAdd').focus();
+    }catch(error){
+      if(currentUser?.id===actor)notify(error?.message==='choose_existing_contact'?'Ka disa përputhje. Rifresko listën dhe zgjidh klientin.':'Ruajtja nuk u konfirmua. Kontrollo listën para se ta provosh sërish.');
+    }finally{busy=false;save.disabled=false;$('quickFollowCancel').disabled=false;}
+  };
+  window.cmsQuickFollowRender=()=>{
+    $('quickFollowAdd').classList.toggle('hidden',!allowed());
+    if(!allowed())close();
+    if(demo&&allowed()&&!restored){
+      restored=true;
+      const s=demoRows();
+      for(const c of s.customers)if(c.ownerId===currentUser.id)storeRow(contacts,c);
+      for(const f of s.actions)if(f.userId===currentUser.id)storeRow(followups,f);
+    }
+  };
+  window.cmsQuickClientCards=data=>{
+    const box=$('clientCards');box.replaceChildren();
+    const make=(tag,cls,value)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(value)e.textContent=value;return e;};
+    for(const c of data){
+      const article=make('article','glass-inner-card client-card');
+      const title=make('h3','glass-item-title',c.name||'Pa emër');
+      const badge=make('span','badge '+badgeClass(c.status),statusLabel(c.status));
+      const meta=make('p','glass-item-meta',[c.phone,c.zone,c.proptype].filter(Boolean).join(' · '));
+      const button=make('button','btn',isManager()?'Shiko':'Hap klientin');
+      button.type='button';button.setAttribute('aria-label',button.textContent+': '+(c.name||'Pa emër'));button.onclick=()=>openContactModal(c.id);
+      article.append(title,badge,meta,button);box.append(article);
+    }
+    if(!data.length)box.append(make('p','empty','Nuk u gjet asnjë klient.'));
+  };
+})();
+</script>
 </body>
 </html>

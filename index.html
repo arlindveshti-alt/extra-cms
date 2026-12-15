@@ -281,6 +281,30 @@ img{display:block;max-width:100%}
 #cmsInstallDialog{width:min(420px,calc(100% - 20px));border:1px solid var(--line);border-radius:13px;padding:16px;color:var(--text)}
 #cmsInstallDialog::backdrop{background:#23304655}#cmsInstallDialog h2{margin:0 0 8px;font-size:18px}#cmsInstallDialog p{margin:0 0 12px}
 </style>
+<style>
+.logo{height:52px}.login-logo{width:min(205px,100%)}
+html[data-cms-theme=dark] :is(.logo,.login-logo,#glassBrandLogo){filter:brightness(0) invert(1)}
+#quickFollowAdd{margin-bottom:8px}
+#quickFollowStatus:not(:empty){margin:0 0 10px}
+#quickFollowStatus:empty,.quick-follow-matches:empty{display:none}
+.quick-follow-form{display:grid;gap:8px;max-width:580px;margin-bottom:14px;padding:14px}
+.quick-follow-form label{display:grid;gap:5px;font-size:.84rem;font-weight:600}
+.quick-follow-form .input,.quick-follow-form .textarea{width:100%;min-width:0}
+.quick-follow-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:7px}
+.quick-follow-matches{display:grid;gap:4px}
+.quick-follow-matches button{background:var(--soft);color:var(--text);border:1px solid var(--line);border-radius:10px;min-height:44px;text-align:left;padding:7px 10px;overflow-wrap:anywhere;cursor:pointer;font:inherit}
+#clientCards{display:none}
+@media(max-width:760px){
+ .logo{height:35px}.login-logo{width:min(190px,100%)}
+ .glass-brand #glassBrandLogo{width:min(164px,57vw);height:64px;border-radius:0;box-shadow:none}
+ .cms-glass-mounted #contactsView .table-wrap{display:none}
+ .cms-glass-mounted #clientCards{display:grid;gap:8px}
+ .client-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 9px;align-items:start;padding:12px;min-width:0}
+ .client-card .badge{white-space:normal;max-width:130px;text-align:center}
+ .client-card .glass-item-meta{min-width:0;overflow-wrap:anywhere;margin:0;align-self:center}
+ .client-card .btn{min-height:38px;font-size:.8rem}
+}
+</style>
 </head>
 <body>
 
@@ -342,7 +366,7 @@ img{display:block;max-width:100%}
       <div class="menu mobile-scroll">
         <button class="active" onclick="setView('dashboard', this)">Dashboard</button>
         <button onclick="setView('contacts', this)">Kontaktet</button>
-        <button onclick="setView('followups', this)">Ndjekjet</button>
+        <button onclick="setView('followups', this)">Follow up</button>
         <button onclick="setView('agenda', this)">Agjenda</button>
         <button id="adminOnlyTeamBtn" class="hidden" onclick="setView('team', this)">Agjentët</button>
       </div>
@@ -358,7 +382,7 @@ img{display:block;max-width:100%}
         <div class="glass-brand"><img src="/icons/extra-192.png" id="glassBrandLogo" alt="" width="48" height="28"><h1 id="glassHomeTitle" tabindex="-1">EXTRA CMS</h1></div>
         <nav class="glass-grid" id="glassHomeGrid" aria-label="Menuja kryesore">
           <button type="button" class="glass-tile glass-tile--agenda" data-glass-route="agenda"><span class="glass-tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.6" y="5" width="16.8" height="15.1" rx="3"/><path d="M3.8 9.2h16.4M8.1 3v4.2M15.9 3v4.2M8 13h2M14 13h2M8 16.5h2"/></svg></span><span class="glass-tile-label">Agjenda</span></button>
-<button type="button" class="glass-tile glass-tile--followups" data-glass-route="followups"><span class="glass-tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.7"/><path d="M12 7.8v4.4l3.3 2M4.7 4.8l-1.4 2.4"/></svg></span><span class="glass-tile-label">Ndjekjet</span></button>
+<button type="button" class="glass-tile glass-tile--followups" data-glass-route="followups"><span class="glass-tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.7"/><path d="M12 7.8v4.4l3.3 2M4.7 4.8l-1.4 2.4"/></svg></span><span class="glass-tile-label">Follow up</span></button>
 <button type="button" class="glass-tile glass-tile--contacts" data-glass-route="contacts"><span class="glass-tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.1" cy="8.1" r="3.3"/><path d="M3.8 20v-2a4.8 4.8 0 0 1 4.8-4.7h3a4.8 4.8 0 0 1 4.8 4.7v2M17 5.2a3.2 3.2 0 0 1 0 6.1m1.7 2.8a3.9 3.9 0 0 1 1.8 3.3V20"/></svg></span><span class="glass-tile-label">Klientët</span></button>
 <button type="button" class="glass-tile glass-tile--notes" data-glass-route="notes"><span class="glass-tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.8h9l3.5 3.5v11.5a1.8 1.8 0 0 1-1.8 1.8H7A1.8 1.8 0 0 1 5.2 19V5.6A1.8 1.8 0 0 1 7 3.8m7.6.3v3.8h3.6M8.7 12h6.6m-6.6 4h6.6"/></svg></span><span class="glass-tile-label">Shënime</span></button>
           <button type="button" class="glass-tile glass-tile--currency" data-glass-route="currency"><span class="glass-tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15m-4-4 4 4-4 4m5 4H5m4-4-4 4 4 4"/></svg></span><span class="glass-tile-label">Këmbim</span></button>
@@ -423,7 +447,7 @@ img{display:block;max-width:100%}
             <div class="pies" id="pies"></div>
           </div>
           <div class="panel card">
-            <div class="label">Ndjekje të afërta</div>
+            <div class="label">Follow up të afërta</div>
             <div style="font-weight:800;margin:4px 0 14px">Sot dhe të vonuara</div>
             <div id="upcomingList" class="list"></div>
             <div id="followupStats" class="metric-grid"></div>
@@ -456,7 +480,7 @@ img{display:block;max-width:100%}
               <option value="updated_asc">Rendit: Më të vjetrat</option>
               <option value="name_asc">Rendit: Emri A-Z</option>
               <option value="name_desc">Rendit: Emri Z-A</option>
-              <option value="followup_asc">Rendit: Ndjekja më afër</option>
+              <option value="followup_asc">Rendit: Follow up më i afërt</option>
               <option value="priority_desc">Rendit: Prioriteti</option>
               <option value="status_asc">Rendit: Statusi</option>
             </select>
@@ -468,6 +492,7 @@ img{display:block;max-width:100%}
             <tbody id="contactsBody"></tbody>
           </table>
         </div>
+        <div id="clientCards"></div>
       </section>
 
       <section id="pipelineView" class="hidden">
@@ -488,7 +513,7 @@ img{display:block;max-width:100%}
         <div class="toolbar" style="margin-bottom:14px">
           <div>
             <div class="label">Menaxhimi</div>
-            <div class="glass-inner-heading" style="font-weight:800;margin-top:4px">Ndjekjet e klientëve</div>
+            <div class="glass-inner-heading" style="font-weight:800;margin-top:4px">Follow up</div>
           </div>
           <select id="followupSort" class="select" style="max-width:240px" onchange="renderFollowups()">
             <option value="date_asc">Rendit: Data më e afërt</option>
@@ -496,6 +521,18 @@ img{display:block;max-width:100%}
             <option value="name_asc">Rendit: Emri A-Z</option>
           </select>
         </div>
+        <button type="button" id="quickFollowAdd" class="btn primary hidden" aria-controls="quickFollowForm" aria-expanded="false">+ Shto follow up</button>
+        <p id="quickFollowStatus" class="small" role="status" aria-live="polite"></p>
+        <form id="quickFollowForm" class="glass-inner-card quick-follow-form hidden">
+          <label for="quickFollowName">Klienti</label>
+          <input id="quickFollowName" class="input" type="text" maxlength="120" autocomplete="off" placeholder="Fillo të shkruash emrin" aria-controls="quickFollowMatches" required>
+          <div id="quickFollowMatches" class="quick-follow-matches" aria-label="Klientët që përputhen"></div>
+          <div class="small">Nëse klienti nuk është në listë, shtohet kur ruan follow up.</div>
+          <label id="quickFollowPhoneRow">Telefon (opsional)<input id="quickFollowPhone" class="input" type="tel" maxlength="40" autocomplete="off"></label>
+          <label>Data<input id="quickFollowDate" class="input" type="date" required></label>
+          <label>Shënim (opsional)<textarea id="quickFollowNote" class="textarea" rows="2" maxlength="1000"></textarea></label>
+          <div class="quick-follow-actions"><button id="quickFollowCancel" class="btn" type="button">Anulo</button><button id="quickFollowSave" class="btn primary" type="submit">Ruaj</button></div>
+        </form>
         <div id="followupsList" class="list"></div>
       </section>
 
@@ -628,7 +665,7 @@ img{display:block;max-width:100%}
         </select>
       </div>
       <div class="field-group">
-        <div class="field-label">Data e ndjekjes</div>
+        <div class="field-label">Data e follow up</div>
         <input id="c_followup" class="input" type="date">
       </div>
       <div class="field-group">
@@ -640,7 +677,7 @@ img{display:block;max-width:100%}
         <textarea id="c_notes" class="textarea" placeholder="Shkruaj shënime" style="height:100px"></textarea>
       </div>
       <div class="field-group" style="grid-column:1/-1">
-        <div class="field-label">Shënim i ndjekjes</div>
+        <div class="field-label">Shënim i follow up</div>
         <textarea id="c_followupNote" class="textarea" placeholder="Shkruaj shënimin e ndjekjes" style="height:84px"></textarea>
       </div>
     </div></div>
@@ -665,7 +702,7 @@ img{display:block;max-width:100%}
 
     <div class="modal-soft-section"><div class="section-title">
       <div>
-        <div class="label">Ndjekje</div>
+        <div class="label">Follow up</div>
         <div style="font-weight:800;margin-top:4px">Statusi dhe planifikimi</div>
       </div>
     </div>
@@ -797,7 +834,7 @@ const teamColumns = [
   { key:'email', label:'Email', width:240 },
   { key:'role', label:'Roli', width:120 },
   { key:'contacts', label:'Kontakte', width:110 },
-  { key:'overdue', label:'Ndjekje në vonesë', width:150 },
+  { key:'overdue', label:'Follow up në vonesë', width:150 },
   { key:'actions', label:'Veprime', width:220 },
 ];
 
@@ -1298,6 +1335,7 @@ function initApp(){
   enableTableResize(document.getElementById('teamTable'));
 }
 function renderAll(){
+  window.cmsQuickFollowRender?.();
   renderDashboard();
   buildContactsHead();
   renderContacts();
@@ -1356,7 +1394,7 @@ function renderDashboard(){
     {title:'Total kontakte', value:total, note:canSeeTeamWork() ? 'Kontaktet e ekipit' : 'Portofoli yt'},
     {title:'Klientë VIP', value:vipCount, note:'Kontakte me prioritet të lartë'},
     {title:'Në negocim', value:negotiationCount, note:'Mundësi aktive'},
-    {title:'Ndjekje në vonesë', value:overdueCount, note:'Duhet veprim sot'}
+    {title:'Follow up në vonesë', value:overdueCount, note:'Duhet veprim sot'}
   ].map(k => `<div class="card"><div class="label">${k.title}</div><div class="kpi">${k.value}</div><div class="kpi-note">${k.note}</div></div>`).join('');
 
   const pct = (n) => total ? Math.round((n/total)*100) : 0;
@@ -1412,6 +1450,7 @@ function getCustomValue(contact, sourceName){
 }
 function renderContacts(){
   const data = filteredContacts();
+  window.cmsQuickClientCards?.(data);
   const customCols = getCustomColumns(data);
   const colspan = 9 + customCols.length;
   const rows = data.map(c => {
@@ -1465,7 +1504,7 @@ function renderFollowups(){
         ${actions}
       </div>
     </article>`;
-  }).join('') : '<div class="empty">S’ka ndjekje.</div>';
+  }).join('') : '<div class="empty">S’ka follow up.</div>';
 }
 function buildTeamHead(){
   const widths = JSON.parse(localStorage.getItem(DB_KEYS.widths) || '{}');
@@ -1953,13 +1992,13 @@ async function confirmDeactivateUser(action){
 async function markFollowupCompleted(id){
   if(isManager())return;
   const { data, error } = await sb.from('followups').update({ status:'e_kryer', completed:true, completed_at:new Date().toISOString() }).eq('id', Number(id)).select().single();
-  if(error){ alert('Gabim gjatë ruajtjes së ndjekjes.'); return; }
+  if(error){ alert('Gabim gjatë ruajtjes së follow up.'); return; }
   const mf = mapFollowup(data); const i = followups.findIndex(f=>f.id===id); if(i>-1) followups[i]=mf; renderAll();
 }
 async function markFollowupPending(id){
   if(isManager())return;
   const { data, error } = await sb.from('followups').update({ status:'në_pritje', completed:false, completed_at:null }).eq('id', Number(id)).select().single();
-  if(error){ alert('Gabim gjatë ruajtjes së ndjekjes.'); return; }
+  if(error){ alert('Gabim gjatë ruajtjes së follow up.'); return; }
   const mf = mapFollowup(data); const i = followups.findIndex(f=>f.id===id); if(i>-1) followups[i]=mf; renderAll();
 }
 const PIPELINE_STAGES = [
@@ -2141,5 +2180,6 @@ else {cmsSessionBoot=true;bootstrapSession().finally(()=>{cmsSessionBoot=false;}
 <script src="/mobile-extras.js" defer></script>
 <script src="/mobile-home.js" defer></script>
 <script src="/pwa.js" defer></script>
+<script src="/quick-followup.js"></script>
 </body>
 </html>

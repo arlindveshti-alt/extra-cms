@@ -23,7 +23,7 @@ await tick(100);
 assert.equal(visible(ui,'homeView'),true);
 assert.equal(visible(ui,'glassHeader'),false);
 const tabs=Array.from(ui.w.document.querySelectorAll('#glassHomeGrid button'));
-assert.deepEqual(tabs.map(x=>x.textContent.trim()),['Agjenda','Ndjekjet','Klientët','Shënime','Këmbim','Cilësime']);
+assert.deepEqual(tabs.map(x=>x.textContent.trim()),['Agjenda','Follow up','Klientët','Shënime','Këmbim','Cilësime']);
 for(const [i,id] of ['agenda','followups','contacts','notes','currency','settings'].entries()){
   tabs[i].click();await tick();
   assert.equal(visible(ui,id+'View'),true,id);
@@ -35,6 +35,28 @@ for(const [i,id] of ['agenda','followups','contacts','notes','currency','setting
   if(id==='followups'){
     assert.equal(ui.w.document.querySelectorAll('.glass-follow-card .badge').length,1);
     assert.equal(ui.w.document.querySelector('.glass-follow-card details').open,false);
+    const fill=(id,value)=>{ui.$(id).value=value;ui.$(id).dispatchEvent(new ui.w.Event('input'));};
+    ui.$('quickFollowAdd').click();
+    fill('quickFollowName','shembull b');
+    assert.equal(ui.$('quickFollowMatches').querySelectorAll('button').length,1);
+    ui.$('quickFollowMatches').querySelector('button').click();
+    assert.equal(ui.$('quickFollowPhoneRow').classList.contains('hidden'),true);
+    await ui.$('quickFollowForm').onsubmit({preventDefault(){}});
+    assert.equal(ui.w.document.querySelectorAll('.glass-follow-card').length,2);
+    ui.$('quickFollowAdd').click();
+    fill('quickFollowName','Klient i ri provë');
+    fill('quickFollowPhone','069 000 0033');
+    await ui.$('quickFollowForm').onsubmit({preventDefault(){}});
+    assert.match(ui.$('quickFollowStatus').textContent,/Klienti dhe follow up/);
+    assert.equal(ui.w.document.querySelectorAll('.glass-follow-card').length,3);
+    const saved=JSON.parse(ui.w.localStorage.getItem('extra-cms-quick-follow-demo-v1'));
+    assert.equal(saved.customers.length,1);
+    assert.equal(saved.actions.length,2);
+    assert.equal(saved.actions[0].contactId,saved.customers[0].id);
+  }
+  if(id==='contacts'){
+    assert.equal(ui.$('clientCards').querySelectorAll('.client-card').length,3);
+    assert.match(ui.$('clientCards').textContent,/Klient i ri provë/);
   }
   if(id==='notes'){
     ui.$('glassNoteNew').click();

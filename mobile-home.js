@@ -4,7 +4,7 @@
   const $=id=>document.getElementById(id);
   const mq=matchMedia('(max-width: 760px)');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const labels={home:'EXTRA CMS',contacts:'Klientët',followups:'Ndjekjet',agenda:'Agjenda',settings:'Cilësime',dashboard:'Përmbledhje',team:'Agjentët',pipeline:'Pipeline',notes:'Shënime',currency:'Këmbim valutor'};
+  const labels={home:'EXTRA CMS',contacts:'Klientët',followups:'Follow up',agenda:'Agjenda',settings:'Cilësime',dashboard:'Përmbledhje',team:'Agjentët',pipeline:'Pipeline',notes:'Shënime',currency:'Këmbim valutor'};
   const back=$('glassBack'),title=$('glassPageTitle'),action=$('glassPageAction');
   let actor=null,serial=0,pathKey='',lastTile=null,animations=[];
   function valid(view){return Object.hasOwn(labels,view)&&(view!=='team'||isAdmin());}
