@@ -52,5 +52,17 @@
   const old=token;set('');msg('Dole nga prova.');
   if(old)try{await fetch(url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+old}});}catch{}
  };
- set(token);void refresh();
+ const entry=location.hash.startsWith('#prova=')?location.hash.slice(7):'';
+ if(/^[a-f0-9]{64}$/.test(entry)){
+  history.replaceState(null,'',location.pathname);
+  $('login').hidden=true;$('pilot').hidden=false;
+  $('confirmPilot').onclick=async ()=>{
+   $('confirmPilot').disabled=true;msg('Po hapet hyrja e provës…');
+   try{
+    const r=await fetch(url+'/functions/v1/cms-calendar-trial-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:entry}),signal:AbortSignal.timeout(20000)});
+    const d=await r.json();if(!r.ok||!d.access_token)throw new Error('not active');
+    $('pilot').hidden=true;set(d.access_token);await refresh();
+   }catch{msg('Linku nuk u përdor dot ose ka skaduar. Mos e zëvendëso me fjalëkalimin e Extra CMS live.');}
+  };
+ }else{set(token);void refresh();}
 })();
