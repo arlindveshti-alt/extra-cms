@@ -148,7 +148,7 @@ create function public.cms_pilot_keys(secret text) returns jsonb language sql se
 select k.decrypted_secret::jsonb
 from vault.decrypted_secrets k
 where k.name='extra_cms_pilot_keys' and exists (
-select 1 from vault.decrypted_secrets r where r.name='extra_cms_pilot_runner' and r.decrypted_secret=secret)
+select 1 from vault.decrypted_secrets r where r.name='extra_cms_pilot_runner' and r.decrypted_secret=$1)
 and exists(select 1 from extra_cms_private.pilot_run p where p.started_at > now()-interval '8 minutes')
 $$;
 create function public.cms_pilot_start(endpoint text, p256 text, authkey text, keys jsonb) returns jsonb

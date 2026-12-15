@@ -13,10 +13,19 @@ if(location.hash)history.replaceState(null,'',location.pathname);
 const button=document.getElementById('try'), status=document.getElementById('status');
 const say=text=>status.textContent=text;
 const enc=bytes=>btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+const api='https://lkidosmbyubcdodlnwbr.supabase.co/functions/v1/cms-isolated-pilot';
+const request=(body)=>fetch(api,{method:'POST',headers:{Authorization:'Bearer '+code,'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:true});
+async function isActive(){
+ const r=await request({status:true});
+ if(r.status!==200)throw Error(r.status===404?'Prova ka skaduar.':r.status===403?'Rihape linkun e provës nga biseda.':'Nuk u kontrollua statusi i provës.');
+ return (await r.json()).active;
+}
+const already='Prova është nisur. Mos e nis përsëri; prit njoftimet.';
 let registration, signing, publicRaw;
 try{
  if(!/^[A-Za-z0-9_-]{32}$/.test(code))throw Error('Rihape linkun e provës nga biseda.');
  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))throw Error('Hape linkun me Chrome në Android për këtë provë.');
+ if(await isActive())throw Error(already);
  await navigator.serviceWorker.register('/sw.js');
  let timeout;
  try {
@@ -35,12 +44,16 @@ button.onclick=async()=>{
   const permission=Notification.permission==='granted'?'granted':await Notification.requestPermission();
   if(permission!=='granted'){say('Njoftimet nuk u lejuan. Kontrollo lejet e Chrome-it.');return;}
   say('Po programohet njoftimi. Mbaje këtë faqe hapur edhe pak.');
+  const enroll=async()=>{
+  if(await isActive()){say(already);return;}
   const old=await registration.pushManager.getSubscription();if(old)await old.unsubscribe();
   const sub=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:publicRaw});
-  const r=await fetch('https://lkidosmbyubcdodlnwbr.supabase.co/functions/v1/cms-isolated-pilot',{method:'POST',headers:{Authorization:'Bearer '+code,'Content-Type':'application/json'},body:JSON.stringify({subscription:sub.toJSON(),signing}),keepalive:true});
+  const r=await request({subscription:sub.toJSON(),signing});
   if(r.status!==202){if(r.status!==409)await sub.unsubscribe();throw Error(r.status===404?'Linku i provës ka skaduar.':r.status===409?'Kjo provë është nisur tashmë.':r.status===403?'Rihape linkun e provës nga biseda.':'Prova nuk u programua.');}
   const result=await r.json();
-  signing=null;try{sessionStorage.removeItem(storageKey);}catch{}say('U programua. Kyçe telefonin tani. Njoftimi për detyrën pritet pas rreth 20 sekondash. Kujtesa duhet të vijë në orën '+result.reminder+'. Një kujtesë e dytë u anulua dhe nuk duhet të vijë.');
+  signing=null;say('U programua. Kyçe telefonin tani. Njoftimi për detyrën pritet pas rreth 20 sekondash. Kujtesa duhet të vijë në orën '+result.reminder+'. Një kujtesë e dytë u anulua dhe nuk duhet të vijë.');
+  };
+  if(navigator.locks)await navigator.locks.request('extra-cms-isolated-enroll',enroll);else await enroll();
  }catch(err){say(err.message||'Prova nuk u krye.');}
 };
 </script></html>
