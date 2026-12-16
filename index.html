@@ -357,9 +357,9 @@ html[data-cms-theme=dark] :is(.logo,.login-logo,#glassBrandLogo){filter:brightne
   <p id="cmsAgentPasswordSubject"></p>
   <p>Vendos një fjalëkalim të përkohshëm. Ky veprim nuk e aktivizon llogarinë dhe nuk e heq 2FA-në e agjentit.</p>
   <form class="auth-form">
-    <label>Fjalëkalimi i ri<input id="cmsAgentPasswordNew" type="password" class="input" autocomplete="new-password" minlength="12" maxlength="72" required></label>
-    <label>Përsërit fjalëkalimin<input id="cmsAgentPasswordConfirm" type="password" class="input" autocomplete="new-password" minlength="12" maxlength="72" required></label>
-    <label>Kodi yt me 6 shifra<input id="cmsAgentPasswordCode" class="input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+    <label>Fjalëkalimi i ri<input id="cmsAgentPasswordNew" type="password" class="input" autocomplete="new-password" minlength="10" maxlength="72" required></label>
+    <label>Përsërit fjalëkalimin<input id="cmsAgentPasswordConfirm" type="password" class="input" autocomplete="new-password" minlength="10" maxlength="72" required></label>
+    <label>Kodi yt 2FA nga aplikacioni i autentikimit (6 shifra)<input id="cmsAgentPasswordCode" class="input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
     <button type="submit" class="btn primary">Rivendos fjalëkalimin</button>
   </form>
   <p id="cmsAgentPasswordMessage" role="status"></p>
