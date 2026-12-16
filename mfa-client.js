@@ -2,10 +2,12 @@
   const $ = id => document.getElementById(id);
   const login = $('cmsMfaForm'), setup = $('cmsMfaSettings'), recover = $('cmsMfaRecovery');
   if (!login || !setup || !recover) return;
+  const passwordDialog = $('cmsAgentPassword');
   const mfa = sb.auth.mfa;
   const clean = node => { node.value = ''; };
   const six = x => /^\d{6}$/.test(x);
   let verified = [], enrolling = null, target = null, resume = null, ready = false;
+  let passwordTarget=null,passwordBusy=false;
   let loginBusy = false, setupBusy = false, recoveryBusy = false;
   const msg = (id,value) => $(id).textContent = value;
   const list = async () => {
@@ -32,6 +34,8 @@
   window.cmsMfaReset=()=>{
     ready=false;target=null;resume=null;verified=[];enrolling=null;
     login.reset();clearSecret();recover.querySelector('form').reset();
+    passwordTarget=null;passwordDialog?.querySelector('form').reset();
+    if(passwordDialog?.open)passwordDialog.close();
     if(setup.open)setup.close();if(recover.open)recover.close();
   };
   window.cmsMfaIntercept=async continuation=>{
@@ -164,5 +168,49 @@
       msg('cmsMfaRecoveryMessage','Linku i rikuperimit u dërgua në emailin e verifikuar të agjentit.');
     }catch{msg('cmsMfaRecoveryMessage','Kodi ose rikuperimi nuk u konfirmua.');}
     finally{recoveryBusy=false;cmsFormBusy(form,false);}
+  };
+  if(!passwordDialog)return;
+  const pwForm=passwordDialog.querySelector('form');
+  window.cmsOpenAgentPassword=agentId=>{
+    if(!ready||!isAdmin()||currentUser?.id===agentId||passwordBusy)return;
+    const agent=getUsers().find(u=>u.id===agentId&&u.role==='agent');
+    if(!agent)return;
+    passwordTarget=agent.id;pwForm.reset();
+    msg('cmsAgentPasswordSubject',agent.name+' · '+agent.email);
+    msg('cmsAgentPasswordMessage','');
+    passwordDialog.showModal();
+  };
+  $('cmsAgentPasswordClose').onclick=()=>{if(!passwordBusy){passwordTarget=null;pwForm.reset();passwordDialog.close();}};
+  passwordDialog.addEventListener('cancel',e=>{e.preventDefault();$('cmsAgentPasswordClose').onclick();});
+  pwForm.onsubmit=async e=>{
+    e.preventDefault();
+    const actor=currentUser?.id,recipient=passwordTarget;
+    if(passwordBusy||!ready||!actor||!recipient||!isAdmin())return;
+    const pw=$('cmsAgentPasswordNew').value, second=$('cmsAgentPasswordConfirm').value, code=$('cmsAgentPasswordCode').value.trim();
+    if(pw!==second){msg('cmsAgentPasswordMessage','Fjalëkalimet nuk përputhen.');return;}
+    if(pw.length<12||new TextEncoder().encode(pw).length>72||pw!==pw.trim()||!six(code)){
+      msg('cmsAgentPasswordMessage','Përdor të paktën 12 karaktere dhe shkruaj kodin me 6 shifra.');return;
+    }
+    pwForm.reset();passwordBusy=true;cmsFormBusy(pwForm,true);msg('cmsAgentPasswordMessage','');
+    try{
+      const factors=await list();
+      if(!factors.length){msg('cmsAgentPasswordMessage','Aktivizo fillimisht 2FA te Cilësimet e llogarisë sate.');return;}
+      const verified=await mfa.challengeAndVerify({factorId:factors[0].id,code});if(verified.error)throw verified.error;
+      if(actor!==currentUser?.id||recipient!==passwordTarget||!isAdmin())return;
+      const result=await sb.functions.invoke('cms-agent-password',{body:{target_user_id:recipient,password:pw}});
+      if(result.error||!result.data?.ok){
+        let status;
+        try{status=(await result.error?.context?.json())?.code;}catch{}
+        const errors={
+          password_rejected:'Fjalëkalimi nuk u pranua. Zgjidh një tjetër pas një minute.',
+          changed_unverified:'Fjalëkalimi ndryshoi, por mbyllja e seancave të vjetra nuk u konfirmua.',
+          recent:'Prit një minutë para një prove tjetër.',
+          forbidden:'Nuk u lejua. Kontrollo që agjenti ka email të verifikuar.',
+        };
+        msg('cmsAgentPasswordMessage',errors[status]||'Rezultati nuk u konfirmua. Mos e përsërit menjëherë.');return;
+      }
+      msg('cmsAgentPasswordMessage','Fjalëkalimi u rivendos dhe seancat e mëparshme u mbyllën.');
+    }catch{msg('cmsAgentPasswordMessage','Kodi ose rivendosja nuk u konfirmua.');}
+    finally{passwordBusy=false;cmsFormBusy(pwForm,false);}
   };
 })();

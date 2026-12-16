@@ -346,6 +346,19 @@ html[data-cms-theme=dark] :is(.logo,.login-logo,#glassBrandLogo){filter:brightne
   <p id="cmsMfaRecoveryMessage" role="status"></p>
   <button type="button" id="cmsMfaRecoveryClose" class="btn">Mbyll</button>
 </dialog>
+<dialog id="cmsAgentPassword" class="cms-mfa-dialog" aria-labelledby="cmsAgentPasswordTitle">
+  <h2 id="cmsAgentPasswordTitle">Rivendos fjalëkalimin</h2>
+  <p id="cmsAgentPasswordSubject"></p>
+  <p>Vendos një fjalëkalim të përkohshëm. Ky veprim nuk e aktivizon llogarinë dhe nuk e heq 2FA-në e agjentit.</p>
+  <form class="auth-form">
+    <label>Fjalëkalimi i ri<input id="cmsAgentPasswordNew" type="password" class="input" autocomplete="new-password" minlength="12" maxlength="72" required></label>
+    <label>Përsërit fjalëkalimin<input id="cmsAgentPasswordConfirm" type="password" class="input" autocomplete="new-password" minlength="12" maxlength="72" required></label>
+    <label>Kodi yt me 6 shifra<input id="cmsAgentPasswordCode" class="input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+    <button type="submit" class="btn primary">Rivendos fjalëkalimin</button>
+  </form>
+  <p id="cmsAgentPasswordMessage" role="status"></p>
+  <button type="button" id="cmsAgentPasswordClose" class="btn">Mbyll</button>
+</dialog>
 <div id="loginScreen" class="login-wrap">
   <div class="login-card">
     <div class="login-brand">
@@ -800,25 +813,6 @@ html[data-cms-theme=dark] :is(.logo,.login-logo,#glassBrandLogo){filter:brightne
   </div>
 </div>
 
-
-<div id="deactivateUserModalWrap" class="modal-backdrop">
-  <div class="modal" style="width:min(620px,100%)">
-    <h3>Fshi përdoruesin</h3>
-    <div class="small" id="deactivateUserInfo" style="margin-bottom:14px"></div>
-    <div class="form-grid">
-      <div style="grid-column:1/-1">
-        <label class="small" style="display:block;margin-bottom:6px;font-weight:700;color:var(--text)">Dëshiron t'i transferosh kontaktet tek një përdorues tjetër para fshirjes?</label>
-        <select id="deactivateTransferTarget" class="select"></select>
-        <div class="note" style="margin-top:8px">Zgjidh përdoruesin që do t'i marrë kontaktet. Nëse klikon <strong>Jo</strong>, kontaktet, ndjekjet dhe komentet e këtij përdoruesi do të fshihen nga sistemi.</div>
-      </div>
-    </div>
-    <div class="form-actions">
-      <button class="btn" onclick="closeDeactivateUserModal()">Anulo</button>
-      <button class="btn secondary" onclick="confirmDeactivateUser('transfer')">Po</button>
-      <button class="btn danger" onclick="confirmDeactivateUser('delete')">Jo</button>
-    </div>
-  </div>
-</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -1608,7 +1602,7 @@ function renderTeam(){
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn secondary" onclick="toggleUserActive('${u.id}', ${u.active===false})">${u.active===false ? 'Aktivizo' : 'Çaktivizo'}</button>
           ${u.active&&u.role==='agent'&&window.cmsMfaReady?.()?`<button class="btn" onclick="cmsMfaOpenRecovery('${u.id}')">Rikupero 2FA</button>`:''}
-          <button class="btn danger" onclick="openDeactivateUserModal('${u.id}')">Fshij</button>
+          ${u.role==='agent'&&window.cmsMfaReady?.()?`<button class="btn" onclick="cmsOpenAgentPassword('${u.id}')">Rivendos fjalëkalimin</button>`:''}
         </div>`}</td>
     </tr>`;
   }).join('');
@@ -1812,7 +1806,7 @@ function openUserModal(){
   roleInfo();
   document.getElementById('userModalWrap').classList.add('open');
 }
-function closeUserModal(){ document.getElementById('userModalWrap').classList.remove('open'); }
+function closeUserModal(){ document.getElementById('u_password').value=''; document.getElementById('userModalWrap').classList.remove('open'); }
 
 async function encodeTeamAvatar(file){
   if(!file)return null;
@@ -1853,7 +1847,7 @@ async function saveUser(){
     return;
   }
   if(users.some(u => normalizeText(u.email) === email)){
-    alert('Ky email ekziston tashmë te përdoruesit aktivë. Nëse e ke fshirë nga Auth, prit pak dhe provo sërish ose përdor një email tjetër vetëm për test.');
+    alert('Kjo llogari ekziston. Gjeje te Agjentët dhe zgjidh “Rivendos fjalëkalimin” ose “Aktivizo”.');
     return;
   }
 
@@ -1877,11 +1871,14 @@ async function saveUser(){
     if(signError) {
       const msg = String(signError.message || '').toLowerCase();
       if(msg.includes('already registered') || msg.includes('already been registered') || msg.includes('user already registered')){
-        throw new Error('Ky email ekziston ende te Auth. Nëse e ke fshirë sapo, prit pak dhe provo sërish.');
+        throw new Error('Ka tashmë një llogari me këtë email. Mos krijo një tjetër; kontrollo listën e agjentëve.');
       }
       throw signError;
     }
 
+    if(Array.isArray(signData?.user?.identities)&&!signData.user.identities.length){
+      throw new Error('Ka tashmë një llogari me këtë email. Nëse mungon në listën e agjentëve, kërko rikthimin e profilit.');
+    }
     const newUserId = signData?.user?.id;
     if(!newUserId){
       throw new Error('Përdoruesi u krijua pjesërisht. Kontrollo emailin dhe provo sërish.');
@@ -1905,7 +1902,7 @@ async function saveUser(){
     }
 
     if(!foundProfile){
-      throw new Error('Përdoruesi u krijua te Auth, por profili nuk u gjenerua automatikisht. Kontrollo SQL trigger-in në Supabase.');
+      throw new Error('Profili nuk u konfirmua. Mos krijo një llogari tjetër me të njëjtin email; kërko rikthimin e profilit.');
     }
 
     const {error:detailsError}=await sb.rpc('cms_admin_finish_member',{p_member:newUserId,p_email:email,p_phone:phone||null,p_photo:avatar,p_role:role});
@@ -1923,9 +1920,6 @@ async function saveUser(){
 }
 function getActiveAdmins(){
   return getUsers().filter(u => u.active !== false && u.role === 'admin');
-}
-function getTransferCandidates(excludedUserId){
-  return getUsers().filter(u => u.active !== false && u.id !== excludedUserId);
 }
 async function toggleUserActive(id, makeActive){
   if(!isAdmin()) return;
@@ -1959,116 +1953,6 @@ async function toggleUserActive(id, makeActive){
   }
 }
 
-function openDeactivateUserModal(id){
-  if(!isAdmin()) return;
-  if(id === currentUser?.id){
-    alert('Nuk mund ta çaktivizosh veten.');
-    return;
-  }
-  const targetUser = users.find(x => x.id === id);
-  if(!targetUser) return;
-  const activeAdmins = getActiveAdmins();
-  if(targetUser.role === 'admin' && activeAdmins.length <= 1){
-    alert('Ky është administratori i fundit aktiv. Krijo ose aktivizo një administrator tjetër para se ta çaktivizosh.');
-    return;
-  }
-
-  deactivatingUserId = id;
-  const ownedContacts = contacts.filter(c => c.ownerId === id).length;
-  document.getElementById('deactivateUserInfo').textContent = `${targetUser.name} ka ${ownedContacts} kontakte në sistem. Nëse e fshin, mund t’i transferosh ose t’i heqësh përfundimisht.`;
-  const selectEl = document.getElementById('deactivateTransferTarget');
-
-  const adminTarget = activeAdmins.find(u => u.id !== id) || activeAdmins[0] || currentUser || null;
-  selectEl.innerHTML = getTransferCandidates(id).map(u => `<option value="${u.id}">${escapeHtml(u.name)}${u.role==='admin' ? ' (Administrator)' : ''}</option>`).join('');
-  if(adminTarget) selectEl.value = adminTarget.id;
-  document.getElementById('deactivateUserModalWrap').classList.add('open');
-}
-function closeDeactivateUserModal(){
-  deactivatingUserId = null;
-  document.getElementById('deactivateUserModalWrap').classList.remove('open');
-}
-async function confirmDeactivateUser(action){
-  if(!deactivatingUserId || !isAdmin()) return;
-  const targetUser = users.find(x => x.id === deactivatingUserId);
-  if(!targetUser) return;
-
-  const ownedIds = contacts.filter(c => c.ownerId === deactivatingUserId).map(c => Number(c.id));
-  let transferToId = null;
-
-  if(action === 'transfer'){
-    transferToId = document.getElementById('deactivateTransferTarget').value;
-    if(!transferToId){
-      alert('Zgjidh një përdorues që do t’i marrë kontaktet.');
-      return;
-    }
-    if(transferToId === deactivatingUserId){
-      alert('Nuk mund t’ia kalosh kontaktet po të njëjtit përdorues që po çaktivizohet.');
-      return;
-    }
-  } else if(action === 'delete'){
-    const ok = confirm('Je i sigurt? Nëse vazhdon me JO, kontaktet, ndjekjet dhe komentet e këtij përdoruesi do të fshihen përfundimisht.');
-    if(!ok) return;
-  } else {
-    return;
-  }
-
-  setBusy(true);
-  try {
-    if(ownedIds.length){
-      if(action === 'transfer'){
-        const { error: contactsError } = await sb.from('contacts').update({ owner_id: transferToId }).in('id', ownedIds);
-        if(contactsError) throw contactsError;
-
-        const pendingFollowupIds = followups
-          .filter(f => ownedIds.includes(Number(f.contactId)) && f.status !== 'e_kryer')
-          .map(f => Number(f.id));
-        if(pendingFollowupIds.length){
-          const { error: followupsError } = await sb.from('followups').update({ user_id: transferToId }).in('id', pendingFollowupIds);
-          if(followupsError) throw followupsError;
-        }
-      } else {
-        const { error: notesError } = await sb.from('notes_log').delete().in('contact_id', ownedIds);
-        if(notesError) throw notesError;
-
-        const { error: followupsDeleteError } = await sb.from('followups').delete().in('contact_id', ownedIds);
-        if(followupsDeleteError) throw followupsDeleteError;
-
-        const { error: contactsDeleteError } = await sb.from('contacts').delete().in('id', ownedIds);
-        if(contactsDeleteError) throw contactsDeleteError;
-      }
-    }
-
-    const { error: deleteProfileError } = await sb.from('profiles').delete().eq('id', deactivatingUserId);
-    if(deleteProfileError) throw deleteProfileError;
-
-    if(action === 'transfer'){
-      contacts = contacts.map(c => c.ownerId === deactivatingUserId ? { ...c, ownerId: transferToId } : c);
-      followups = followups.map(f => {
-        const ownsTransferredContact = contacts.some(c => c.id === f.contactId && c.ownerId === transferToId);
-        if(ownsTransferredContact && f.status !== 'e_kryer' && f.userId === deactivatingUserId){
-          return { ...f, userId: transferToId };
-        }
-        return f;
-      });
-    } else {
-      contacts = contacts.filter(c => c.ownerId !== deactivatingUserId);
-      followups = followups.filter(f => !ownedIds.includes(Number(f.contactId)));
-      notesLog = notesLog.filter(n => !ownedIds.includes(Number(n.contactId)));
-    }
-    users = users.filter(x => x.id !== deactivatingUserId);
-
-    closeDeactivateUserModal();
-    renderAll();
-    alert(action === 'transfer'
-      ? 'Përdoruesi u fshi nga aplikacioni dhe kontaktet u transferuan me sukses.'
-      : 'Përdoruesi u fshi nga aplikacioni dhe kontaktet e tij u fshinë me sukses.');
-  } catch(err){
-    console.error(err);
-    alert(err?.message || 'Nuk u çaktivizua përdoruesi.');
-  } finally {
-    setBusy(false);
-  }
-}
 async function markFollowupCompleted(id){
   if(isManager())return;
   const { data, error } = await sb.from('followups').update({ status:'e_kryer', completed:true, completed_at:new Date().toISOString() }).eq('id', Number(id)).select().single();
