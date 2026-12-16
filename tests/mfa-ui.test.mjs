@@ -47,7 +47,7 @@ verified=true;
 w.cmsOpenAgentPassword('agent');
 assert.equal($('cmsAgentPassword').open,true);
 const form=$('cmsAgentPassword').querySelector('form');
-$('cmsAgentPasswordNew').value='Synthetic Aa9! Only';
+$('cmsAgentPasswordNew').value='Qa4!Mock2x';
 $('cmsAgentPasswordConfirm').value='wrong';
 $('cmsAgentPasswordCode').value='424242';
 await form.onsubmit({preventDefault(){}});

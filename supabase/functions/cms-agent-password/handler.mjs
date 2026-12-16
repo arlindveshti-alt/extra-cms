@@ -23,7 +23,7 @@ export function createPasswordHandler(verifier,admin,now=()=>Math.floor(Date.now
    let input;try{input=JSON.parse(body);}catch{return json({code:"input"},400);}
    const target=input?.target_user_id,password=input?.password;
    if(typeof target!=="string"||!uuid.test(target)||target.toLowerCase()===c.sub.toLowerCase()||
-      typeof password!=="string"||password.length<12||new TextEncoder().encode(password).length>72||
+      typeof password!=="string"||password.length<10||new TextEncoder().encode(password).length>72||
       password!==password.trim()||/[\u0000-\u001f\u007f]/.test(password))
      return json({code:"input"},400);
    const claim=await admin.rpc("cms_claim_agent_password",{p_actor:c.sub,p_session:c.session_id,p_target:target});

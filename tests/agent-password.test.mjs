@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createPasswordHandler} from '../supabase/functions/cms-agent-password/handler.mjs';
 const actor='01234567-4321-4321-4321-0123456789ab',session='11234567-4321-4321-4321-0123456789ab',target='21234567-4321-4321-4321-0123456789ab';
-const pw='Synthetic-Aa9!Only';
+const pw='Qa4!Mock2x';
 function setup({aal='aal2',stamp=1000,allowed=true,finish=true,rate=false}={}){
  const calls=[];
  const verifier={auth:{getClaims:async()=>({data:{claims:{sub:actor,session_id:session,aal,amr:[{method:'totp',timestamp:stamp}]}}})}};
@@ -21,7 +21,7 @@ test('fresh admin reset updates only the agent password and verifies prior sessi
 test('blocks wrong origin, stale MFA, self reset, weak password, denied role and rate limit',async()=>{
  for(const [opts,args,status] of [
  [{},[target,pw,'https://example.invalid'],403],[{aal:'aal1'},[],403],[{stamp:600},[],403],
- [{},[actor],400],[{},[target,'too short'],400],[{allowed:false},[],403],[{rate:true},[],429]
+ [{},[actor],400],[{},[target,'Qa4!Mock2'],400],[{allowed:false},[],403],[{rate:true},[],429]
  ]){const f=setup(opts); assert.equal((await f.run(...args)).status,status);assert.equal(f.calls.some(([n])=>n==='update'),false);}
 });
 test('does not claim complete if prior session revocation was not confirmed',async()=>{

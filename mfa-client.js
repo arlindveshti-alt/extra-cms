@@ -188,8 +188,8 @@
     if(passwordBusy||!ready||!actor||!recipient||!isAdmin())return;
     const pw=$('cmsAgentPasswordNew').value, second=$('cmsAgentPasswordConfirm').value, code=$('cmsAgentPasswordCode').value.trim();
     if(pw!==second){msg('cmsAgentPasswordMessage','Fjalëkalimet nuk përputhen.');return;}
-    if(pw.length<12||new TextEncoder().encode(pw).length>72||pw!==pw.trim()||!six(code)){
-      msg('cmsAgentPasswordMessage','Përdor të paktën 12 karaktere dhe shkruaj kodin me 6 shifra.');return;
+    if(pw.length<10||new TextEncoder().encode(pw).length>72||pw!==pw.trim()||!six(code)){
+      msg('cmsAgentPasswordMessage','Përdor të paktën 10 karaktere dhe shkruaj kodin me 6 shifra.');return;
     }
     pwForm.reset();passwordBusy=true;cmsFormBusy(pwForm,true);msg('cmsAgentPasswordMessage','');
     try{
