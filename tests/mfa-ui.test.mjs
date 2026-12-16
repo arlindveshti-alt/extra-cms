@@ -6,9 +6,10 @@ const index=read('index.html');
 const html=index.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
 const dom=new JSDOM(html,{url:'https://extra-cms.vercel.app/',runScripts:'outside-only'});
 const w=dom.window, $=id=>w.document.getElementById(id);
+let submitted=null;
 let aal='aal1', codeAttempts=0,booted=0, verified=true, mfaAvailable=false;
 Object.assign(w,{
-  sb:{rpc:async()=>({data:mfaAvailable}),auth:{
+  sb:{rpc:async()=>({data:mfaAvailable}),functions:{invoke:async(name,request)=>{submitted={name,...request};return {data:{ok:true}};}},auth:{
     mfa:{
       getAuthenticatorAssuranceLevel:async()=>({data:{currentLevel:aal,nextLevel:verified?'aal2':'aal1'}}),
       listFactors:async()=>({data:{totp:verified?[{id:'fixture-factor',status:'verified'}]:[]}}),
@@ -21,7 +22,7 @@ Object.assign(w,{
   currentUser:{id:'owner'},currentProfile:{role:'admin'},cmsRecovery:false,
   showLogin:()=>{},cmsPanel:id=>{w.panel=id;},cmsMessage:s=>{w.statusText=s;},
   cmsFormBusy:()=>{},bootstrapSession:async()=>{++booted;},
-  isAdmin:()=>true,getUsers:()=>[],
+  isAdmin:()=>true,getUsers:()=>[{id:'agent',name:'Fixture',email:'fixture@example.invalid',role:'agent',active:false}],TextEncoder,
 });
 w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
 w.HTMLDialogElement.prototype.close=function(){this.open=false;};
@@ -42,5 +43,20 @@ await $('cmsMfaMobile').onclick();await $('cmsMfaStart').onclick();
 assert.match($('cmsMfaSecret').textContent,/AAAABBBBCCCCDDDD/);
 await $('cmsMfaSetupClose').onclick();
 assert.equal($('cmsMfaSecret').textContent,'');assert.equal($('cmsMfaQr').hasAttribute('src'),false);
+verified=true;
+w.cmsOpenAgentPassword('agent');
+assert.equal($('cmsAgentPassword').open,true);
+const form=$('cmsAgentPassword').querySelector('form');
+$('cmsAgentPasswordNew').value='Synthetic Aa9! Only';
+$('cmsAgentPasswordConfirm').value='wrong';
+$('cmsAgentPasswordCode').value='424242';
+await form.onsubmit({preventDefault(){}});
+assert.equal(submitted,null);
+$('cmsAgentPasswordConfirm').value=$('cmsAgentPasswordNew').value;
+await form.onsubmit({preventDefault(){}});
+assert.equal(submitted.name,'cms-agent-password');
+assert.equal(submitted.body.target_user_id,'agent');
+assert.equal($('cmsAgentPasswordNew').value,'');
+assert.match($('cmsAgentPasswordMessage').textContent,/u rivendos/);
 dom.window.close();
 console.log('PASS: unauthenticated challenge, wrong-code denial, session resume, optional disabled flag and enrollment secret cleanup.');
